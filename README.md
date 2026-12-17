@@ -4,10 +4,8 @@ A Node.js and Express app for browsing college equipment, submitting borrowing r
 
 ## Database setup
 
-- For the existing `equipment_borrowing_system` database with `users`, `equipment`, and `borrow_requests`, back it up, select that database, and run `migrations/004_match_existing_legacy_tables.sql` once, followed by `migrations/002_departments_and_sample_equipment.sql`.
-- To enable department-scoped administrators on that installation, run `migrations/005_department_admin_role.sql` once after migrations 004 and 002.
-- For timed borrowing schedules, overlap-aware stock checks, return-for-correction, and notifications, run `migrations/006_request_workflows_and_notifications.sql` once after the tables and department setup are in place.
-- `migrations/001_departments_and_workflows.sql` targets a different older schema variant; do not run it on the legacy database handled by migration 004. This repository does not include a base `schema.sql`; create the core tables using your existing database setup before applying the matching migrations.
+- For a new installation, create/select the target database in phpMyAdmin, select it, and import the single file `schema.sql`. It creates the core tables, departments, workflow/notification tables, and sample equipment. If you use a database name other than `equipment_borrowing_system`, set `DB_NAME` to match it.
+- The scripts in `migrations/` are for upgrading older installations. Do not run them after importing `schema.sql`. In particular, migration 001 targets a different older schema variant.
 - Configure `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME`, `SESSION_SECRET`, and `PORT` in the environment. The default database name is `equipment_borrowing_system`.
 
 The seven departments are CAS, CCS, CEA, CHS, CTDE, CTHBM, and Graduate School (GS). Each department starts with ten department-focused borrowable equipment types, with two units of each available. Students select their department during registration; staff accounts are provisioned by a system administrator. Custodians manage requests and inventory for their department. Deans have read-only utilization dashboards and scoped asset reports. The existing approve-and-release and return flow is retained.

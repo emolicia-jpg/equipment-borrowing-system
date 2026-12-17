@@ -8,43 +8,59 @@
   <link rel="stylesheet" href="/css/style.css">
 </head>
 <body class="auth-page login-page">
-  <a class="login-brand" href="/" aria-label="CSPC Equipment Borrowing System">
-    <img class="system-logo" src="/images/cspc-logo.jpg" alt="">
-    <span>CSPC Equipment System</span>
-  </a>
-  <main class="container auth-container">
-    <div class="row justify-content-center">
-      <div class="col-md-5 col-lg-4">
-        <div class="card auth-card shadow">
-          <div class="card-body">
-            <h1 class="auth-title card-title text-center mb-4">System Login</h1>
-            <% if (error) { %>
-              <div class="alert alert-danger"><%= error %></div>
-            <% } %>
-            <form action="/auth/login" method="POST">
-              <div class="mb-3">
-                <label for="email" class="form-label">Email Address</label>
-                <input id="email" type="email" name="email" class="form-control" placeholder="name@my.cspc.edu.ph" pattern="^[^\s@]+@my\.cspc\.edu\.ph$" title="Use your CSPC email ending in @my.cspc.edu.ph." autocomplete="username" required>
-              </div>
-              <div class="mb-3">
-                <label for="password" class="form-label">Password</label>
-                <div class="input-group password-toggle">
-                  <input id="password" type="password" name="password" class="form-control" autocomplete="current-password" required>
-                  <button class="btn btn-outline-secondary password-toggle-button" type="button" aria-label="Show password" aria-pressed="false" aria-controls="password" title="Show password">
-                    <svg class="password-eye" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
-                    <svg class="password-eye-off" viewBox="0 0 24 24" aria-hidden="true" hidden><path d="m3 3 18 18M10.6 10.6a2 2 0 0 0 2.8 2.8"/><path d="M9.9 5.2A10.8 10.8 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.1 3.9M6.2 6.2C3.5 8 2 12 2 12s3.6 7 10 7a10 10 0 0 0 3-.5"/></svg>
-                  </button>
-                </div>
-              </div>
-              <button type="submit" class="btn btn-primary w-100">Login</button>
-            </form>
-            <div class="text-center mt-3">
-              <a href="/auth/register">Don't have an account? Register here</a>
+  <main class="login-layout">
+    <section class="login-story" aria-labelledby="login-story-heading">
+      <a class="login-college-brand" href="/" aria-label="Camarines Sur Polytechnic Colleges home">
+        <img src="/images/cspc-logo.jpg" alt="">
+        <span>
+          <strong>CAMARINES SUR POLYTECHNIC COLLEGES</strong>
+          <small>Nabua, Camarines Sur</small>
+        </span>
+      </a>
+      <div class="login-story-copy">
+        <span class="login-story-eyebrow">CSPC EQUIPMENT BORROWING SYSTEM</span>
+        <h2 id="login-story-heading">Campus equipment, managed and tracked seamlessly.</h2>
+        <p>Students and faculty can browse, request, and track borrowed school equipment in one place.</p>
+      </div>
+      <ul class="login-feature-list" aria-label="System features">
+        <li>Real-time availability</li>
+        <li>Fast approval</li>
+        <li>Digital tracking</li>
+      </ul>
+    </section>
+
+    <section class="login-panel" aria-labelledby="login-heading">
+      <div class="login-panel-content">
+        <header class="login-form-heading">
+          <img class="login-panel-logo" src="/images/cspc-logo.jpg" alt="CSPC logo">
+          <p class="login-system-title">CSPC Equipment System</p>
+          <p class="login-greeting">Welcome back</p>
+          <h1 id="login-heading">Sign in to your account</h1>
+          <p class="login-form-subtitle">Enter your CSPC credentials to continue.</p>
+        </header>
+        <% if (error) { %>
+          <div class="alert alert-danger" role="alert"><%= error %></div>
+        <% } %>
+        <form action="/auth/login" method="POST" class="login-form">
+          <div class="mb-3">
+            <label for="email" class="form-label">Email Address</label>
+            <input id="email" type="email" name="email" class="form-control" placeholder="name@my.cspc.edu.ph" pattern="^[^\s@]+@my\.cspc\.edu\.ph$" title="Use your CSPC email ending in @my.cspc.edu.ph." autocomplete="username" required>
+          </div>
+          <div class="mb-4">
+            <label for="password" class="form-label">Password</label>
+            <div class="input-group password-toggle">
+              <input id="password" type="password" name="password" class="form-control" autocomplete="current-password" required>
+              <button class="btn btn-outline-secondary password-toggle-button" type="button" aria-label="Show password" aria-pressed="false" aria-controls="password" title="Show password">
+                <svg class="password-eye" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+                <svg class="password-eye-off" viewBox="0 0 24 24" aria-hidden="true" hidden><path d="m3 3 18 18M10.6 10.6a2 2 0 0 0 2.8 2.8"/><path d="M9.9 5.2A10.8 10.8 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.1 3.9M6.2 6.2C3.5 8 2 12 2 12s3.6 7 10 7a10 10 0 0 0 3-.5"/></svg>
+              </button>
             </div>
           </div>
-        </div>
+          <button type="submit" class="btn btn-primary w-100 login-submit">Login</button>
+        </form>
+        <p class="login-register-link">Don't have an account? <a href="/auth/register">Register here</a></p>
       </div>
-    </div>
+    </section>
   </main>
   <script src="/js/password-toggle.js" defer></script>
 </body>

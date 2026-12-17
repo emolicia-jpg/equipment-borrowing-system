@@ -79,7 +79,7 @@
             <td><%= reqItem.borrow_date %> to <%= reqItem.return_date %></td>
             <td>
               <span class="badge <%= reqItem.is_overdue ? 'bg-danger' : '' %> <%= !reqItem.is_overdue && (reqItem.status === 'Approved' || reqItem.status === 'Borrowed') ? 'bg-primary' : '' %> <%= reqItem.status === 'Returned' ? 'bg-success' : '' %> <%= reqItem.status === 'Pending' || reqItem.status === 'Correction Required' ? 'bg-warning text-dark' : '' %> <%= reqItem.status === 'Rejected' || reqItem.status === 'Denied' ? 'bg-danger' : '' %>">
-                <%= reqItem.is_overdue ? 'Overdue' : reqItem.status === 'Denied' ? 'Rejected' : reqItem.status %>
+                <%= reqItem.is_overdue ? 'Overdue' : reqItem.status === 'Denied' ? 'Rejected' : reqItem.status === 'Pending' && (user.role === 'student' || user.role === 'faculty') ? 'Checking for Equipment' : reqItem.status %>
               </span>
               <% if (reqItem.decision_note) { %><br><small class="text-muted"><%= reqItem.decision_note %></small><% } %>
               <% if (reqItem.pre_condition) { %><br><small class="text-muted">Release: <%= reqItem.pre_condition %></small><% } %>

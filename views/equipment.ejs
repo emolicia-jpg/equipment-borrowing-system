@@ -25,22 +25,22 @@
       <form action="/equipment/add" method="POST" class="row g-3">
         <div class="col-md-<%= user.role === 'admin' ? '2' : '3' %>">
           <label for="equipment-name" class="visually-hidden">Item name</label>
-          <input id="equipment-name" type="text" name="name" class="form-control" placeholder="Item name" required>
+          <input id="equipment-name" type="text" name="name" class="form-control" placeholder="Item name" value="<%= formValues.name || '' %>" required>
         </div>
         <div class="col-md-<%= user.role === 'admin' ? '2' : '3' %>">
           <label for="equipment-category" class="visually-hidden">Category</label>
-          <input id="equipment-category" type="text" name="category" class="form-control" placeholder="Category" required>
+          <input id="equipment-category" type="text" name="category" class="form-control" placeholder="Category" value="<%= formValues.category || '' %>" required>
         </div>
         <div class="col-md-<%= user.role === 'admin' ? '2' : '3' %>">
           <label for="equipment-quantity" class="visually-hidden">Quantity</label>
-          <input id="equipment-quantity" type="number" name="total_qty" min="1" class="form-control" placeholder="Quantity" required>
+          <input id="equipment-quantity" type="number" name="total_qty" min="1" class="form-control" placeholder="Quantity" value="<%= formValues.totalQty !== undefined ? formValues.totalQty : '' %>" required>
         </div>
         <% if (user.role === 'admin') { %>
           <div class="col-md-3">
             <label for="equipment-department" class="visually-hidden">Department</label>
             <select id="equipment-department" name="department_id" class="form-select" required>
               <% departments.forEach(department => { %>
-                <option value="<%= department.id %>"><%= department.code %></option>
+                <option value="<%= department.id %>" <%= String(formValues.departmentId) === String(department.id) ? 'selected' : '' %>><%= department.code %></option>
               <% }) %>
             </select>
           </div>
@@ -90,12 +90,12 @@
     <% } %>
     <% equipment.forEach(item => { %>
       <tr class="equipment-row">
-        <td><%= item.id %></td>
+        <td class="equipment-id-cell"><%= item.id %></td>
         <td><%= item.name %></td>
         <td><%= item.category %></td>
-        <td><%= item.department_code %></td>
-        <td><%= item.total_qty %></td>
-        <td>
+        <td class="equipment-department-cell"><%= item.department_code %></td>
+        <td class="equipment-quantity-cell"><%= item.total_qty %></td>
+        <td class="equipment-quantity-cell">
           <span class="availability-pill <%= item.available_qty > 0 ? 'is-available' : 'is-unavailable' %>">
             <%= item.available_qty %>
           </span>

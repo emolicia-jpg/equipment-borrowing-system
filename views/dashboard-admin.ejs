@@ -10,6 +10,54 @@
   </div>
 </section>
 
+<section class="table-card mb-4" aria-labelledby="admin-pending-requests-heading">
+  <div class="table-card-heading">
+    <div>
+      <span class="eyebrow">ACTION REQUIRED</span>
+      <h2 id="admin-pending-requests-heading">Pending requests</h2>
+      <p class="text-muted mb-0">Approve and release equipment or reject each request with a reason.</p>
+    </div>
+    <span class="table-count"><%= pendingAdminRequests.length %> waiting</span>
+  </div>
+  <div class="table-responsive">
+    <table class="table app-table align-middle mb-0">
+      <thead class="table-dark">
+        <tr><th>Borrower</th><th>Department</th><th>Equipment</th><th>Qty</th><th>Borrow date</th><th>Purpose</th><th>Action</th></tr>
+      </thead>
+      <tbody>
+        <% if (!pendingAdminRequests.length) { %>
+          <tr><td colspan="7" class="table-empty-state">There are no requests waiting for a decision.</td></tr>
+        <% } %>
+        <% pendingAdminRequests.forEach(request => { %>
+          <tr>
+            <td><%= request.borrower_name %></td>
+            <td><%= request.department_code %></td>
+            <td><%= request.equipment_name %></td>
+            <td><%= request.quantity %></td>
+            <td><%= request.borrow_date %></td>
+            <td><%= request.purpose %></td>
+            <td>
+              <div class="table-actions">
+                <form action="/requests/release/<%= request.id %>" method="POST">
+                  <button class="btn btn-sm btn-primary">Approve &amp; release</button>
+                </form>
+                <details>
+                  <summary class="btn btn-sm btn-outline-danger">Reject</summary>
+                  <form action="/requests/reject/<%= request.id %>" method="POST" class="mt-2">
+                    <label class="visually-hidden" for="pending-reject-reason-<%= request.id %>">Reason for rejection</label>
+                    <input id="pending-reject-reason-<%= request.id %>" name="reason" class="form-control form-control-sm mb-2" maxlength="500" placeholder="Reason" required>
+                    <button class="btn btn-sm btn-danger">Confirm rejection</button>
+                  </form>
+                </details>
+              </div>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+</section>
+
 <section class="dashboard-section" aria-labelledby="quick-actions-heading">
   <div class="section-heading">
     <div>
@@ -21,40 +69,50 @@
   <div class="row g-4">
     <div class="col-md-6">
       <a class="action-card" href="/admin">
-        <span class="action-icon equipment-icon" aria-hidden="true">00</span>
+        <span class="action-icon equipment-icon" aria-hidden="true">01</span>
         <span class="action-card-copy">
-          <strong>Manage departments and accounts</strong>
-          <span>Create college units, provision staff, and review global audit logs.</span>
+          <strong>System Admin</strong>
+          <span>Manage departments, staff accounts, and system activity.</span>
         </span>
         <span class="action-arrow" aria-hidden="true">&rarr;</span>
       </a>
     </div>
     <div class="col-md-6">
       <a class="action-card" href="/equipment">
-        <span class="action-icon equipment-icon" aria-hidden="true">01</span>
+        <span class="action-icon equipment-icon" aria-hidden="true">02</span>
         <span class="action-card-copy">
-          <strong>View equipment</strong>
-          <span>Review equipment listed in the system inventory.</span>
+          <strong>Browse Equipment</strong>
+          <span>Browse and manage equipment across departments.</span>
         </span>
         <span class="action-arrow" aria-hidden="true">&rarr;</span>
       </a>
     </div>
     <div class="col-md-6">
       <a class="action-card" href="/requests">
-        <span class="action-icon request-icon" aria-hidden="true">02</span>
+        <span class="action-icon request-icon" aria-hidden="true">03</span>
         <span class="action-card-copy">
-          <strong>View borrowing activity</strong>
-          <span>Review equipment borrowing activity across the system.</span>
+          <strong>Requests</strong>
+          <span>Review and manage borrowing requests across the system.</span>
+        </span>
+        <span class="action-arrow" aria-hidden="true">&rarr;</span>
+      </a>
+    </div>
+    <div class="col-md-6">
+      <a class="action-card" href="/notifications">
+        <span class="action-icon request-icon" aria-hidden="true">04</span>
+        <span class="action-card-copy">
+          <strong>Notifications</strong>
+          <span>Review request updates and return-date reminders.</span>
         </span>
         <span class="action-arrow" aria-hidden="true">&rarr;</span>
       </a>
     </div>
     <div class="col-md-6">
       <a class="action-card" href="/reports">
-        <span class="action-icon request-icon" aria-hidden="true">03</span>
+        <span class="action-icon request-icon" aria-hidden="true">05</span>
         <span class="action-card-copy">
-          <strong>Preview asset report</strong>
-          <span>Review damaged, lost, and overdue records before downloading.</span>
+          <strong>Asset Reports</strong>
+          <span>Preview current loans, history, utilization, and asset condition.</span>
         </span>
         <span class="action-arrow" aria-hidden="true">&rarr;</span>
       </a>

@@ -21,6 +21,17 @@ function isValidDateTime(value) {
     Number(match[2]) <= 23 && Number(match[3]) <= 59;
 }
 
+function getEquipmentSaveErrorMessage(error) {
+  const messages = {
+    ER_NO_REFERENCED_ROW_2: 'The selected department is no longer available. Choose a department and try again.',
+    ER_DATA_TOO_LONG: 'One of the item details is too long. Shorten it and try again.',
+    ER_ACCESS_DENIED_ERROR: 'The database rejected the save. Ask the administrator to check database write permissions.',
+    ER_NO_SUCH_TABLE: 'The equipment database tables are not configured. Ask the administrator to check the database setup.',
+    ER_BAD_FIELD_ERROR: 'The equipment database structure does not match the application. Ask the administrator to check the database setup.'
+  };
+  return messages[error.code] || 'Unable to save the item. Your entries were kept. Ask an administrator to check the server log for the database error.';
+}
+
 router.get('/availability', isAuthenticated, authorizeRoles('student', 'faculty'), async (req, res) => {
   const start = typeof req.query.start_datetime === 'string' ? req.query.start_datetime : '';
   const due = typeof req.query.due_datetime === 'string' ? req.query.due_datetime : '';
@@ -62,10 +73,15 @@ router.get('/availability', isAuthenticated, authorizeRoles('student', 'faculty'
 
 router.get('/', isAuthenticated, (req, res) => {
   const scope = departmentScope(req.session.user, 'equipment.department_id');
+  const formValues = req.session.equipmentForm || {};
+  const formError = req.session.equipmentFormError || null;
+  delete req.session.equipmentForm;
+  delete req.session.equipmentFormError;
   db.all(
     `SELECT equipment.*, equipment.total_quantity AS total_qty, departments.code AS department_code
      FROM equipment JOIN departments ON departments.id = equipment.department_id
-     WHERE 1 = 1${scope.sql} ORDER BY equipment.name`,
+     WHERE 1 = 1${scope.sql}
+     ORDER BY departments.id, equipment.name, equipment.id`,
     scope.params,
     (err, equipmentList) => {
       if (err) {
@@ -92,7 +108,8 @@ router.get('/', isAuthenticated, (req, res) => {
           user: req.session.user,
           equipment: equipmentList,
           departments,
-          error: feedback.error || null,
+          error: formError || feedback.error || null,
+          formValues,
           success: feedback.success || null
         });
       };
@@ -112,13 +129,24 @@ router.get('/', isAuthenticated, (req, res) => {
 router.post('/add', isAuthenticated, authorizeRoles('admin', 'department_admin', 'custodian'), (req, res) => {
   const name = typeof req.body.name === 'string' ? req.body.name.trim() : '';
   const category = typeof req.body.category === 'string' ? req.body.category.trim() : '';
-  const totalQty = Number(req.body.total_qty);
+  const totalQtyValue = typeof req.body.total_qty === 'string' ? req.body.total_qty : '';
+  const totalQty = Number(totalQtyValue);
   const departmentId = req.session.user.role === 'admin'
     ? Number(req.body.department_id)
     : req.session.user.departmentId;
+  const rememberForm = (message) => {
+    req.session.equipmentForm = {
+      name,
+      category,
+      totalQty: totalQtyValue,
+      departmentId: String(departmentId)
+    };
+    req.session.equipmentFormError = message;
+  };
   if (!name || name.length > 150 || !category || category.length > 80 ||
       !Number.isSafeInteger(totalQty) || totalQty < 1 ||
       !Number.isSafeInteger(departmentId) || departmentId < 1) {
+    rememberForm('Check the item name, category, quantity, and department. Your entries were kept.');
     return res.redirect('/equipment?status=invalid');
   }
 
@@ -128,8 +156,11 @@ router.post('/add', isAuthenticated, authorizeRoles('admin', 'department_admin',
     function (err) {
       if (err) {
         console.error('Unable to save equipment item:', err);
+        rememberForm(getEquipmentSaveErrorMessage(err));
         return res.redirect('/equipment?status=save-failed');
       }
+      delete req.session.equipmentForm;
+      delete req.session.equipmentFormError;
       logAudit(req, 'equipment.created', 'equipment', this.lastID, { name, departmentId }, (auditError) => {
         if (auditError) {
           console.error('Unable to record equipment creation:', auditError);

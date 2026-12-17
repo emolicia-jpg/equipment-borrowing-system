@@ -88,6 +88,8 @@ app.get('/dashboard', async (req, res) => {
         user: req.session.user,
         error: null,
         overdueItems: [],
+        pendingRequests: [],
+        pendingAdminRequests: [],
         deanStats: { ...assets, ...activity },
         popularEquipment,
         peakPeriods
@@ -100,21 +102,61 @@ app.get('/dashboard', async (req, res) => {
 
   if (req.session.user.role !== 'student') {
     try {
-      await createDueReminders(req.session.user.id);
+      const user = req.session.user;
+      await createDueReminders(user.id);
+      let pendingRequests = [];
+      let pendingAdminRequests = [];
+
+      if (user.role === 'faculty') {
+        [pendingRequests] = await db.query(
+          `SELECT requests.id, requests.quantity, equipment.name AS equipment_name,
+            DATE_FORMAT(TIMESTAMP(requests.requested_start_date, requests.requested_start_time), '%b %e, %Y %h:%i %p') AS borrow_date
+           FROM borrow_requests requests
+           JOIN equipment ON requests.equipment_id = equipment.id
+           WHERE requests.user_id = ? AND LOWER(requests.status) = 'pending'
+           ORDER BY requests.created_at DESC, requests.id DESC`,
+          [user.id]
+        );
+      } else if (user.role === 'admin') {
+        [pendingAdminRequests] = await db.query(
+          `SELECT requests.id, requests.quantity, requests.request_note AS purpose,
+            users.full_name AS borrower_name, equipment.name AS equipment_name,
+            departments.code AS department_code,
+            DATE_FORMAT(TIMESTAMP(requests.requested_start_date, requests.requested_start_time), '%b %e, %Y %h:%i %p') AS borrow_date
+           FROM borrow_requests requests
+           JOIN users ON requests.user_id = users.id
+           JOIN equipment ON requests.equipment_id = equipment.id
+           JOIN departments ON requests.department_id = departments.id
+           WHERE LOWER(requests.status) = 'pending'
+           ORDER BY requests.created_at, requests.id`
+        );
+      }
+
       return res.render('dashboard', {
-        user: req.session.user,
+        user,
         error: null,
         overdueItems: [],
-        activeItems: []
+        activeItems: [],
+        pendingRequests,
+        pendingAdminRequests
       });
     } catch (err) {
-      console.error('Unable to create return reminders:', err);
-      return res.status(500).send('Unable to load dashboard notifications.');
+      console.error('Unable to load dashboard data:', err);
+      return res.status(500).send('Unable to load dashboard information.');
     }
   }
 
   try {
     await createDueReminders(req.session.user.id);
+    const [pendingRequests] = await db.query(
+      `SELECT requests.id, requests.quantity, equipment.name AS equipment_name,
+        DATE_FORMAT(TIMESTAMP(requests.requested_start_date, requests.requested_start_time), '%b %e, %Y %h:%i %p') AS borrow_date
+       FROM borrow_requests requests
+       JOIN equipment ON requests.equipment_id = equipment.id
+       WHERE requests.user_id = ? AND LOWER(requests.status) = 'pending'
+       ORDER BY requests.created_at DESC, requests.id DESC`,
+      [req.session.user.id]
+    );
     const [activeBorrowings] = await db.query(
     `SELECT requests.id, requests.quantity, equipment.name AS equipment_name,
       DATE_FORMAT(TIMESTAMP(requests.requested_due_date, requests.requested_due_time), '%b %e, %Y %h:%i %p') AS due_date,
@@ -129,7 +171,9 @@ app.get('/dashboard', async (req, res) => {
       user: req.session.user,
       error: null,
       overdueItems: activeBorrowings.filter((item) => Boolean(item.is_overdue)),
-      activeItems: activeBorrowings.filter((item) => !item.is_overdue)
+      activeItems: activeBorrowings.filter((item) => !item.is_overdue),
+      pendingRequests,
+      pendingAdminRequests: []
     });
   } catch (err) {
     console.error('Unable to load overdue equipment for dashboard:', err);
