@@ -64,9 +64,13 @@ router.post('/register', (req, res) => {
   const name = typeof req.body.name === 'string' ? req.body.name.trim() : '';
   const email = typeof req.body.email === 'string' ? req.body.email.trim().toLowerCase() : '';
   const password = typeof req.body.password === 'string' ? req.body.password : '';
+  const confirmPassword = typeof req.body.confirmPassword === 'string'
+    ? req.body.confirmPassword
+    : '';
   const departmentId = Number(req.body.department_id);
 
-  if (!name || name.length > 100 || !CSPC_EMAIL_PATTERN.test(email) || password.length < 8 ||
+  if (!name || name.length > 100 || !CSPC_EMAIL_PATTERN.test(email) ||
+      password.length < 8 || password !== confirmPassword ||
       !Number.isSafeInteger(departmentId) || departmentId < 1) {
     return db.all('SELECT id, code, name FROM departments ORDER BY name', [], (departmentError, departments) => {
       if (departmentError) {
@@ -74,7 +78,9 @@ router.post('/register', (req, res) => {
         return res.status(500).send('Unable to load registration information.');
       }
       res.status(400).render('register', {
-        error: 'Enter your name, use a CSPC email ending in @my.cspc.edu.ph, choose a department, and choose a password of at least 8 characters.',
+        error: password !== confirmPassword
+          ? 'Passwords do not match. Please enter the same password in both fields.'
+          : 'Enter your name, use a CSPC email ending in @my.cspc.edu.ph, choose a department, and choose a password of at least 8 characters.',
         departments
       });
     });
