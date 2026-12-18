@@ -3,7 +3,7 @@ const bcrypt = require('bcrypt');
 require('dotenv').config();
 
 // The database and tables are created in phpMyAdmin (schema.sql or the migration script).
-// This file only connects to it and creates one demo account per stakeholder role.
+// This file only connects to it and creates one demo account per supported account type.
 const pool = mysql.createPool({
   host: process.env.DB_HOST || 'localhost',
   port: Number(process.env.DB_PORT) || 3306,
@@ -14,26 +14,42 @@ const pool = mysql.createPool({
   connectionLimit: 10
 });
 
-// One demo account per stakeholder (change/remove these before real use)
+// Teacher accounts use the existing "faculty" role. Removing an entry here does not delete existing users.
 const DEMO_USERS = [
   ['Janelle Dela Cruz',        'janelle@my.cspc.edu.ph',     'student123',     'student'],
-  ['Demo Instructor',          'instructor@my.cspc.edu.ph',  'instructor123',  'faculty'],
-  ['Equipment Custodian',      'custodian@my.cspc.edu.ph',   'custodian123',   'custodian'],
-  ['Program Coordinator',      'coordinator@my.cspc.edu.ph', 'coordinator123', 'coordinator'],
-  ['Property Office',          'property@my.cspc.edu.ph',    'property123',    'property'],
-  ['College Dean',             'dean@my.cspc.edu.ph',        'dean123',        'dean'],
-  ['System Admin',             'admin@my.cspc.edu.ph',       'admin123',       'admin'],
-  ['Campus Security',          'security@my.cspc.edu.ph',    'security123',    'security']
+  ['Demo Instructor',          'instructor@cspc.edu.ph',     'instructor123',  'faculty'],
+  ['College Dean',             'dean@cspc.edu.ph',           'dean123',        'dean'],
+  ['System Admin',             'admin@cspc.edu.ph',          'admin123',       'admin']
 ];
+const LEGACY_DEMO_EMAILS = {
+  'instructor@cspc.edu.ph': 'instructor@my.cspc.edu.ph',
+  'dean@cspc.edu.ph': 'dean@my.cspc.edu.ph',
+  'admin@cspc.edu.ph': 'admin@my.cspc.edu.ph'
+};
 
 async function ensureUser(name, email, plainPassword, role, departmentId) {
-  if (!/^[^\s@]+@my\.cspc\.edu\.ph$/i.test(email.trim())) {
-    console.warn(`Skipping demo ${role} account without a valid CSPC email address.`);
+  const emailPattern = role === 'student'
+    ? /^[^\s@]+@my\.cspc\.edu\.ph$/i
+    : /^[^\s@]+@cspc\.edu\.ph$/i;
+  if (!emailPattern.test(email.trim())) {
+    console.warn(`Skipping demo ${role} account with an email address that does not match its account type.`);
     return;
   }
   email = email.trim().toLowerCase();
   const [rows] = await pool.query('SELECT id FROM users WHERE email = ?', [email]);
   if (rows.length) return;
+  const legacyEmail = LEGACY_DEMO_EMAILS[email];
+  if (legacyEmail) {
+    const [legacyRows] = await pool.query(
+      'SELECT id FROM users WHERE email = ? AND role = ?',
+      [legacyEmail, role]
+    );
+    if (legacyRows.length) {
+      await pool.query('UPDATE users SET email = ? WHERE id = ?', [email, legacyRows[0].id]);
+      console.log(`Updated the ${role} demo account email to ${email}.`);
+      return;
+    }
+  }
   const hash = await bcrypt.hash(plainPassword, 10);
   await pool.query(
     'INSERT INTO users (full_name, email, password_hash, role, department_id) VALUES (?, ?, ?, ?, ?)',

@@ -5,8 +5,8 @@ const { isAuthenticated, authorizeRoles } = require('../middleware/auth');
 const logAudit = require('../utils/audit');
 
 const router = express.Router();
-const STAFF_ROLES = ['department_admin', 'custodian', 'dean', 'faculty', 'coordinator', 'property', 'security'];
-const EMAIL_PATTERN = /^[^\s@]+@my\.cspc\.edu\.ph$/i;
+const STAFF_ROLES = ['dean', 'faculty'];
+const EMAIL_PATTERN = /^[^\s@]+@cspc\.edu\.ph$/i;
 
 function formatAuditDetails(rawDetails, action, entityId) {
   if (!rawDetails) {
@@ -198,7 +198,7 @@ router.post('/users', async (req, res) => {
 
   if (!name || name.length > 100 || !EMAIL_PATTERN.test(email) || password.length < 8 ||
       !STAFF_ROLES.includes(role) || !Number.isSafeInteger(departmentId) || departmentId < 1) {
-    return res.status(400).send('Enter a valid CSPC email, name, password of at least 8 characters, staff role, and department.');
+    return res.status(400).send('Enter a valid CSPC email, name, password of at least 8 characters, teacher or dean role, and department.');
   }
 
   let passwordHash;

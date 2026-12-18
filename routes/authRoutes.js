@@ -4,19 +4,28 @@ const db = require('../config/database');
 const logAudit = require('../utils/audit');
 
 const router = express.Router();
-const CSPC_EMAIL_PATTERN = /^[^\s@]+@my\.cspc\.edu\.ph$/i;
+const STUDENT_EMAIL_PATTERN = /^[^\s@]+@my\.cspc\.edu\.ph$/i;
+const INSTITUTIONAL_EMAIL_PATTERN = /^[^\s@]+@cspc\.edu\.ph$/i;
+const LOGIN_EMAIL_PATTERN = /^[^\s@]+@(?:my\.)?cspc\.edu\.ph$/i;
+const REGISTRATION_EMAIL_PATTERNS = {
+  student: STUDENT_EMAIL_PATTERN,
+  faculty: INSTITUTIONAL_EMAIL_PATTERN
+};
 
 router.get('/login', (req, res) => {
-  res.render('login', { error: null });
+  res.render('login', {
+    error: null,
+    registered: req.query.registered === '1'
+  });
 });
 
 router.post('/login', (req, res) => {
   const email = typeof req.body.email === 'string' ? req.body.email.trim().toLowerCase() : '';
   const password = typeof req.body.password === 'string' ? req.body.password : '';
 
-  if (!CSPC_EMAIL_PATTERN.test(email)) {
+  if (!LOGIN_EMAIL_PATTERN.test(email)) {
     return res.status(400).render('login', {
-      error: 'Use your CSPC email address ending in @my.cspc.edu.ph.'
+      error: 'Students use @my.cspc.edu.ph; teachers, deans, and admins use @cspc.edu.ph.'
     });
   }
 
@@ -56,20 +65,26 @@ router.get('/register', (req, res) => {
       console.error('Unable to load departments for registration:', err);
       return res.status(500).send('Unable to load registration information.');
     }
-    res.render('register', { error: null, departments });
+    res.render('register', { error: null, departments, selectedRole: 'student' });
   });
 });
 
 router.post('/register', (req, res) => {
   const name = typeof req.body.name === 'string' ? req.body.name.trim() : '';
   const email = typeof req.body.email === 'string' ? req.body.email.trim().toLowerCase() : '';
+  const role = typeof req.body.role === 'string' ? req.body.role : '';
   const password = typeof req.body.password === 'string' ? req.body.password : '';
   const confirmPassword = typeof req.body.confirmPassword === 'string'
     ? req.body.confirmPassword
     : '';
   const departmentId = Number(req.body.department_id);
+  const emailPattern = role === 'student'
+    ? REGISTRATION_EMAIL_PATTERNS.student
+    : role === 'faculty'
+      ? REGISTRATION_EMAIL_PATTERNS.faculty
+      : null;
 
-  if (!name || name.length > 100 || !CSPC_EMAIL_PATTERN.test(email) ||
+  if (!name || name.length > 100 || !emailPattern || !emailPattern.test(email) ||
       password.length < 8 || password !== confirmPassword ||
       !Number.isSafeInteger(departmentId) || departmentId < 1) {
     return db.all('SELECT id, code, name FROM departments ORDER BY name', [], (departmentError, departments) => {
@@ -80,8 +95,9 @@ router.post('/register', (req, res) => {
       res.status(400).render('register', {
         error: password !== confirmPassword
           ? 'Passwords do not match. Please enter the same password in both fields.'
-          : 'Enter your name, use a CSPC email ending in @my.cspc.edu.ph, choose a department, and choose a password of at least 8 characters.',
-        departments
+          : 'Choose Student or Teacher and use the matching email domain: students use @my.cspc.edu.ph; teachers use @cspc.edu.ph. Also choose a department and a password of at least 8 characters.',
+        departments,
+        selectedRole: role === 'faculty' ? 'faculty' : 'student'
       });
     });
   }
@@ -107,7 +123,11 @@ router.post('/register', (req, res) => {
             console.error('Unable to reload departments for registration:', err);
             return res.status(500).send('Unable to register right now.');
           }
-          res.status(409).render('register', { error: 'An account with that email already exists.', departments });
+          res.status(409).render('register', {
+            error: 'An account with that email already exists.',
+            departments,
+            selectedRole: role
+          });
         });
       }
 
@@ -120,28 +140,28 @@ router.post('/register', (req, res) => {
       }
 
       db.run(
-        "INSERT INTO users (full_name, email, password_hash, role, department_id) VALUES (?, ?, ?, 'student', ?)",
-        [name, email, hashedPassword, departmentId],
+        'INSERT INTO users (full_name, email, password_hash, role, department_id) VALUES (?, ?, ?, ?, ?)',
+        [name, email, hashedPassword, role, departmentId],
         function (insertError) {
           if (insertError) {
             console.error('Unable to create user account:', insertError);
             return res.status(500).send('Unable to register right now.');
           }
 
-          req.session.user = {
-            id: this.lastID,
-            name,
-            email,
-            role: 'student',
-            departmentId,
-            departmentName: department.name
-          };
-          logAudit(req, 'user.registered', 'user', this.lastID, { departmentId }, (auditError) => {
+          const userId = this.lastID;
+          const auditRequest = { session: { user: { id: userId, role, departmentId } } };
+          logAudit(auditRequest, 'user.registered', 'user', userId, { departmentId, role }, (auditError) => {
             if (auditError) {
               console.error('Unable to record account registration:', auditError);
               return res.status(500).send('Your account was created, but its audit record could not be saved. Contact the system administrator.');
             }
-            res.redirect('/dashboard');
+            req.session.destroy((sessionError) => {
+              if (sessionError) {
+                console.error('Unable to end the session after account registration:', sessionError);
+                return res.status(500).send('Your account was created, but we could not safely return you to login. Please close the browser and sign in.');
+              }
+              res.redirect('/auth/login?registered=1');
+            });
           });
         }
       );

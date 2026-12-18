@@ -685,6 +685,41 @@ body {
   padding: 1.5rem;
 }
 
+.request-launcher .card-body {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+}
+
+.request-launcher h2 {
+  margin: 0.2rem 0 0.35rem;
+  color: var(--cspc-blue-dark);
+  font-size: 1.1rem;
+  font-weight: 750;
+}
+
+.borrow-request-dialog {
+  width: min(52rem, calc(100vw - 2rem));
+  max-width: none;
+  max-height: calc(100dvh - 2rem);
+  margin: auto;
+  padding: 0;
+  overflow: auto;
+  border: 0;
+  border-radius: 1rem;
+  background: transparent;
+}
+
+.borrow-request-dialog::backdrop {
+  background: rgb(5 18 36 / 70%);
+  backdrop-filter: blur(3px);
+}
+
+.borrow-request-dialog .app-card {
+  margin: 0;
+}
+
 .form-label {
   margin-bottom: 0.45rem;
   color: #34465b;
@@ -1568,6 +1603,16 @@ body {
 }
 
 @media (max-width: 575.98px) {
+  .request-launcher .card-body {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .borrow-request-dialog {
+    width: calc(100vw - 1rem);
+    max-height: calc(100dvh - 1rem);
+  }
+
   .personal-dashboard-heading {
     align-items: stretch;
     flex-direction: column;

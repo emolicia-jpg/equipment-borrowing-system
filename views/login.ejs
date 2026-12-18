@@ -38,13 +38,17 @@
           <h1 id="login-heading">Sign in to your account</h1>
           <p class="login-form-subtitle">Enter your CSPC credentials to continue.</p>
         </header>
+        <% if (typeof registered !== 'undefined' && registered) { %>
+          <div class="alert alert-success" role="status">Your account was created. Please sign in with your new credentials.</div>
+        <% } %>
         <% if (error) { %>
           <div class="alert alert-danger" role="alert"><%= error %></div>
         <% } %>
         <form action="/auth/login" method="POST" class="login-form">
           <div class="mb-3">
             <label for="email" class="form-label">Email Address</label>
-            <input id="email" type="email" name="email" class="form-control" placeholder="name@my.cspc.edu.ph" pattern="^[^\s@]+@my\.cspc\.edu\.ph$" title="Use your CSPC email ending in @my.cspc.edu.ph." autocomplete="username" required>
+            <input id="email" type="email" name="email" class="form-control" placeholder="Your CSPC email" pattern="^[^\s@]+@(my\.)?cspc\.edu\.ph$" title="Students use @my.cspc.edu.ph; teachers, deans, and admins use @cspc.edu.ph." autocomplete="username" required>
+            <div class="form-text">Students use @my.cspc.edu.ph. Teachers, deans, and admins use @cspc.edu.ph.</div>
           </div>
           <div class="mb-4">
             <label for="password" class="form-label">Password</label>

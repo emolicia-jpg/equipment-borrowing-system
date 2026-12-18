@@ -1,21 +1,3 @@
-<<<<<<< HEAD
-
-<% if (overdueItems && overdueItems.length > 0) { %>
-  <section class="overdue-alert" role="alert" aria-labelledby="overdue-alert-heading">
-    <div class="overdue-alert-copy">
-      <span class="overdue-alert-eyebrow">RETURN REMINDER</span>
-      <h2 id="overdue-alert-heading">Time to return your gear</h2>
-      <p>You have <%= overdueItems.length %> overdue <%= overdueItems.length === 1 ? 'request' : 'requests' %>. Please return the equipment as soon as possible.</p>
-      <ul>
-        <% overdueItems.forEach(item => { %>
-          <li>
-            <strong><%= item.equipment_name %></strong>
-            <% if (item.quantity > 1) { %>(Qty: <%= item.quantity %>)<% } %>
-            &mdash; overdue since <%= item.due_date %>
-          </li>
-        <% }) %>
-      </ul>
-=======
 <% const pendingRequestCount = Array.isArray(pendingRequests) ? pendingRequests.length : 0; %>
 <% const activeItemCount = Array.isArray(activeItems) ? activeItems.length : 0; %>
 <% const overdueItemCount = Array.isArray(overdueItems) ? overdueItems.length : 0; %>
@@ -26,7 +8,6 @@
       <h1 id="student-welcome-heading">Welcome back, <%= user.name %></h1>
       <p>Find equipment, keep track of your requests, and stay on top of return dates.</p>
       <span class="personal-dashboard-role">Student account</span>
->>>>>>> 39bbc24 (New Update)
     </div>
     <a class="personal-dashboard-primary" href="/equipment">
       Browse equipment <span aria-hidden="true">&rarr;</span>
@@ -51,12 +32,12 @@
     </a>
   </section>
 
-  <% if (overdueItems && overdueItems.length > 0) { %>
+  <% if (overdueItemCount > 0) { %>
     <section class="overdue-alert" role="alert" aria-labelledby="overdue-alert-heading">
       <div class="overdue-alert-copy">
         <span class="overdue-alert-eyebrow">RETURN REMINDER</span>
         <h2 id="overdue-alert-heading">Time to return your gear</h2>
-        <p>You have <%= overdueItems.length %> overdue <%= overdueItems.length === 1 ? 'request' : 'requests' %>. Please return the equipment as soon as possible.</p>
+        <p>You have <%= overdueItemCount %> overdue <%= overdueItemCount === 1 ? 'request' : 'requests' %>. Please return the equipment as soon as possible.</p>
         <ul>
           <% overdueItems.forEach(item => { %>
             <li>
@@ -67,41 +48,11 @@
           <% }) %>
         </ul>
       </div>
-<<<<<<< HEAD
-      <a class="btn btn-outline-primary btn-sm" href="/requests">View requests</a>
-    </div>
-    <div class="table-responsive">
-      <table class="table app-table align-middle mb-0">
-        <thead class="table-dark">
-          <tr><th>Equipment</th><th>Quantity</th><th>Borrow date</th><th>Status</th></tr>
-        </thead>
-        <tbody>
-          <% pendingRequests.forEach(item => { %>
-            <tr>
-              <td><%= item.equipment_name %></td>
-              <td><%= item.quantity %></td>
-              <td><%= item.borrow_date %></td>
-              <td><span class="badge bg-warning text-dark">Checking for Equipment</span></td>
-            </tr>
-          <% }) %>
-        </tbody>
-      </table>
-    </div>
-  </section>
-<% } else { %>
-  <section class="table-card mb-4 p-4 text-center" role="status">
-    <h5>No Pending Requests</h5>
-    <p class="text-muted mb-3">You don't have any requests currently being checked.</p>
-    <a href="/equipment" class="btn btn-outline-primary btn-sm">Browse Equipment</a>
-  </section>
-<% } %>
-=======
-      <a class="btn btn-warning overdue-alert-action" href="/requests">See Overdue Items</a>
+      <a class="btn btn-warning overdue-alert-action" href="/requests">See overdue items</a>
     </section>
   <% } %>
->>>>>>> 39bbc24 (New Update)
 
-  <% if (pendingRequests && pendingRequests.length > 0) { %>
+  <% if (pendingRequestCount > 0) { %>
     <section class="table-card personal-dashboard-details" aria-labelledby="checking-requests-heading">
       <div class="table-card-heading">
         <div>
@@ -126,7 +77,7 @@
     </section>
   <% } %>
 
-  <% if (activeItems && activeItems.length > 0) { %>
+  <% if (activeItemCount > 0) { %>
     <section class="table-card personal-dashboard-details" aria-labelledby="active-borrowings-heading">
       <div class="table-card-heading">
         <div>
@@ -154,86 +105,6 @@
       </div>
       <p>Your everyday borrowing tools, all in one place.</p>
     </div>
-<<<<<<< HEAD
-    <div class="table-responsive">
-      <table class="table app-table align-middle mb-0">
-        <thead class="table-dark">
-          <tr><th>Equipment</th><th>Quantity</th><th>Return by</th></tr>
-        </thead>
-        <tbody>
-          <% activeItems.forEach(item => { %>
-            <tr>
-              <td><%= item.equipment_name %></td>
-              <td><%= item.quantity %></td>
-              <td><%= item.due_date %></td>
-            </tr>
-          <% }) %>
-        </tbody>
-      </table>
-    </div>
-  </section>
-<% } else { %>
-  <section class="table-card mb-4 p-4 text-center" role="status">
-    <h5>No Active Borrowings</h5>
-    <p class="text-muted mb-3">You currently have no equipment to return.</p>
-    <a href="/equipment" class="btn btn-outline-primary btn-sm">Browse Equipment</a>
-  </section>
-<% } %>
-
-<section class="dashboard-welcome">
-  <div class="dashboard-welcome-copy">
-    <span class="eyebrow">CSPC EQUIPMENT BORROWING SYSTEM</span>
-    <h1>Welcome back, <%= user.name %></h1>
-    <p>Browse available equipment or instantly check your active borrow requests below.</p>
-    <span class="role-pill">Student account</span>
-  </div>
-  <div class="dashboard-mark" aria-hidden="true">
-    <img src="/images/cspc-logo.jpg" alt="">
-  </div>
-</section>
-
-<section class="dashboard-section" aria-labelledby="quick-actions-heading">
-  <div class="section-heading">
-    <div>
-      <span class="eyebrow">STUDENT SERVICES</span>
-      <h2 id="quick-actions-heading">What would you like to do?</h2>
-    </div>
-    <p>Browse equipment or follow your requests.</p>
-  </div>
-  <div class="row g-4">
-    <div class="col-md-6 col-lg-4">
-      <a class="action-card" href="/equipment">
-        <span class="action-icon equipment-icon" aria-hidden="true">01</span>
-        <span class="action-card-copy">
-          <strong>Browse Equipment</strong>
-          <span>Check the inventory and see what is available to borrow.</span>
-        </span>
-        <span class="action-arrow" aria-hidden="true">&rarr;</span>
-      </a>
-    </div>
-    <div class="col-md-6 col-lg-4">
-      <a class="action-card" href="/requests">
-        <span class="action-icon request-icon" aria-hidden="true">02</span>
-        <span class="action-card-copy">
-          <strong>My Request</strong>
-          <span>Submit a request and follow its status.</span>
-        </span>
-        <span class="action-arrow" aria-hidden="true">&rarr;</span>
-      </a>
-    </div>
-    <div class="col-md-6 col-lg-4">
-      <a class="action-card" href="/notifications">
-        <span class="action-icon request-icon" aria-hidden="true">03</span>
-        <span class="action-card-copy">
-          <strong>Notifications</strong>
-          <span>Check request updates and return-date reminders.</span>
-        </span>
-        <span class="action-arrow" aria-hidden="true">&rarr;</span>
-      </a>
-    </div>
-  </div>
-</section>
-=======
     <div class="personal-link-grid">
       <a class="personal-link-card" href="/equipment">
         <span class="personal-link-mark" aria-hidden="true">EQ</span>
@@ -253,4 +124,3 @@
     </div>
   </section>
 </div>
->>>>>>> 39bbc24 (New Update)
