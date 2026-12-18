@@ -1,68 +1,74 @@
-<% if (pendingRequests && pendingRequests.length > 0) { %>
-  <section class="table-card mb-4" aria-labelledby="checking-requests-heading">
-    <div class="table-card-heading">
-      <div>
-        <span class="eyebrow">REQUEST STATUS</span>
-        <h2 id="checking-requests-heading">Requests being checked</h2>
-      </div>
-      <a class="btn btn-outline-primary btn-sm" href="/requests">View requests</a>
+<% const pendingRequestCount = Array.isArray(pendingRequests) ? pendingRequests.length : 0; %>
+<div class="personal-dashboard">
+  <section class="personal-dashboard-heading" aria-labelledby="teacher-welcome-heading">
+    <div class="personal-dashboard-copy">
+      <span class="personal-dashboard-eyebrow">FACULTY SPACE</span>
+      <h1 id="teacher-welcome-heading">Welcome back, <%= user.name %></h1>
+      <p>Find equipment for your classes and keep your borrowing requests organized.</p>
+      <span class="personal-dashboard-role">Faculty account</span>
     </div>
-    <div class="table-responsive">
-      <table class="table app-table align-middle mb-0">
-        <thead class="table-dark"><tr><th>Equipment</th><th>Quantity</th><th>Borrow date</th><th>Status</th></tr></thead>
-        <tbody><% pendingRequests.forEach(item => { %>
-          <tr>
-            <td><%= item.equipment_name %></td>
-            <td><%= item.quantity %></td>
-            <td><%= item.borrow_date %></td>
-            <td><span class="badge bg-warning text-dark">Checking for Equipment</span></td>
-          </tr>
-        <% }) %></tbody>
-      </table>
+    <a class="personal-dashboard-primary" href="/equipment">
+      Browse equipment <span aria-hidden="true">&rarr;</span>
+    </a>
+  </section>
+
+  <section class="personal-dashboard-summary faculty-summary" aria-label="Borrowing summary">
+    <a class="personal-summary-card" href="/requests">
+      <span class="personal-summary-label">Under review</span>
+      <strong><%= pendingRequestCount %></strong>
+      <span class="personal-summary-note">Checking for Equipment</span>
+    </a>
+    <a class="personal-summary-card faculty-summary-note-card" href="/equipment">
+      <span class="personal-summary-label">Equipment catalog</span>
+      <strong class="personal-summary-word">Browse</strong>
+      <span class="personal-summary-note">Explore items for your teaching needs</span>
+    </a>
+  </section>
+
+  <% if (pendingRequests && pendingRequests.length > 0) { %>
+    <section class="table-card personal-dashboard-details" aria-labelledby="checking-requests-heading">
+      <div class="table-card-heading">
+        <div>
+          <span class="eyebrow">REQUEST STATUS</span>
+          <h2 id="checking-requests-heading">Requests being checked</h2>
+        </div>
+        <a class="btn btn-outline-primary btn-sm" href="/requests">View requests</a>
+      </div>
+      <div class="table-responsive">
+        <table class="table app-table align-middle mb-0">
+          <thead class="table-dark"><tr><th>Equipment</th><th>Quantity</th><th>Borrow date</th><th>Status</th></tr></thead>
+          <tbody><% pendingRequests.forEach(item => { %>
+            <tr>
+              <td><%= item.equipment_name %></td>
+              <td><%= item.quantity %></td>
+              <td><%= item.borrow_date %></td>
+              <td><span class="badge bg-warning text-dark">Checking for Equipment</span></td>
+            </tr>
+          <% }) %></tbody>
+        </table>
+      </div>
+    </section>
+  <% } %>
+
+  <section class="personal-dashboard-links" aria-labelledby="faculty-links-heading">
+    <div class="personal-dashboard-section-heading">
+      <div>
+        <span class="personal-dashboard-eyebrow">QUICK LINKS</span>
+        <h2 id="faculty-links-heading">Teaching essentials</h2>
+      </div>
+      <p>Equipment and borrowing tools for your classes.</p>
+    </div>
+    <div class="personal-link-grid faculty-link-grid">
+      <a class="personal-link-card" href="/equipment">
+        <span class="personal-link-mark" aria-hidden="true">EQ</span>
+        <span><strong>Browse equipment</strong><small>Explore available classroom and campus equipment.</small></span>
+        <span class="personal-link-arrow" aria-hidden="true">&rarr;</span>
+      </a>
+      <a class="personal-link-card" href="/requests">
+        <span class="personal-link-mark" aria-hidden="true">RQ</span>
+        <span><strong>My requests</strong><small>Submit a request or follow its progress.</small></span>
+        <span class="personal-link-arrow" aria-hidden="true">&rarr;</span>
+      </a>
     </div>
   </section>
-<% } %>
-
-<section class="dashboard-welcome">
-  <div class="dashboard-welcome-copy">
-    <span class="eyebrow">CSPC EQUIPMENT BORROWING SYSTEM</span>
-    <h1>Welcome back, <%= user.name %></h1>
-    <p>Find equipment for your teaching needs and manage your borrowing requests.</p>
-    <span class="role-pill">Instructor account</span>
-  </div>
-  <div class="dashboard-mark" aria-hidden="true">
-    <img src="/images/cspc-logo.jpg" alt="">
-  </div>
-</section>
-
-<section class="dashboard-section" aria-labelledby="quick-actions-heading">
-  <div class="section-heading">
-    <div>
-      <span class="eyebrow">INSTRUCTOR SERVICES</span>
-      <h2 id="quick-actions-heading">What would you like to do?</h2>
-    </div>
-    <p>Browse equipment or follow your requests.</p>
-  </div>
-  <div class="row g-4">
-    <div class="col-md-6">
-      <a class="action-card" href="/equipment">
-        <span class="action-icon equipment-icon" aria-hidden="true">01</span>
-        <span class="action-card-copy">
-          <strong>Browse equipment</strong>
-          <span>View the inventory and check what is available.</span>
-        </span>
-        <span class="action-arrow" aria-hidden="true">&rarr;</span>
-      </a>
-    </div>
-    <div class="col-md-6">
-      <a class="action-card" href="/requests">
-        <span class="action-icon request-icon" aria-hidden="true">02</span>
-        <span class="action-card-copy">
-          <strong>My borrowing requests</strong>
-          <span>Submit equipment requests and check their status.</span>
-        </span>
-        <span class="action-arrow" aria-hidden="true">&rarr;</span>
-      </a>
-    </div>
-  </div>
-</section>
+</div>

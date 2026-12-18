@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 
 <% if (overdueItems && overdueItems.length > 0) { %>
   <section class="overdue-alert" role="alert" aria-labelledby="overdue-alert-heading">
@@ -14,18 +15,59 @@
           </li>
         <% }) %>
       </ul>
+=======
+<% const pendingRequestCount = Array.isArray(pendingRequests) ? pendingRequests.length : 0; %>
+<% const activeItemCount = Array.isArray(activeItems) ? activeItems.length : 0; %>
+<% const overdueItemCount = Array.isArray(overdueItems) ? overdueItems.length : 0; %>
+<div class="personal-dashboard">
+  <section class="personal-dashboard-heading" aria-labelledby="student-welcome-heading">
+    <div class="personal-dashboard-copy">
+      <span class="personal-dashboard-eyebrow">STUDENT SPACE</span>
+      <h1 id="student-welcome-heading">Welcome back, <%= user.name %></h1>
+      <p>Find equipment, keep track of your requests, and stay on top of return dates.</p>
+      <span class="personal-dashboard-role">Student account</span>
+>>>>>>> 39bbc24 (New Update)
     </div>
-    <a class="btn btn-warning overdue-alert-action" href="/requests">See Overdue Items</a>
+    <a class="personal-dashboard-primary" href="/equipment">
+      Browse equipment <span aria-hidden="true">&rarr;</span>
+    </a>
   </section>
-<% } %>
 
-<% if (pendingRequests && pendingRequests.length > 0) { %>
-  <section class="table-card mb-4" aria-labelledby="checking-requests-heading">
-    <div class="table-card-heading">
-      <div>
-        <span class="eyebrow">REQUEST STATUS</span>
-        <h2 id="checking-requests-heading">Requests being checked</h2>
+  <section class="personal-dashboard-summary" aria-label="Borrowing summary">
+    <a class="personal-summary-card" href="/requests">
+      <span class="personal-summary-label">Under review</span>
+      <strong><%= pendingRequestCount %></strong>
+      <span class="personal-summary-note">Checking for Equipment</span>
+    </a>
+    <a class="personal-summary-card" href="/requests">
+      <span class="personal-summary-label">Currently borrowed</span>
+      <strong><%= activeItemCount + overdueItemCount %></strong>
+      <span class="personal-summary-note">Items to return</span>
+    </a>
+    <a class="personal-summary-card <%= overdueItemCount ? 'has-overdue' : '' %>" href="/requests">
+      <span class="personal-summary-label">Overdue</span>
+      <strong><%= overdueItemCount %></strong>
+      <span class="personal-summary-note"><%= overdueItemCount ? 'Return equipment as soon as possible' : 'You are all caught up' %></span>
+    </a>
+  </section>
+
+  <% if (overdueItems && overdueItems.length > 0) { %>
+    <section class="overdue-alert" role="alert" aria-labelledby="overdue-alert-heading">
+      <div class="overdue-alert-copy">
+        <span class="overdue-alert-eyebrow">RETURN REMINDER</span>
+        <h2 id="overdue-alert-heading">Time to return your gear</h2>
+        <p>You have <%= overdueItems.length %> overdue <%= overdueItems.length === 1 ? 'request' : 'requests' %>. Please return the equipment as soon as possible.</p>
+        <ul>
+          <% overdueItems.forEach(item => { %>
+            <li>
+              <strong><%= item.equipment_name %></strong>
+              <% if (item.quantity > 1) { %>(Qty: <%= item.quantity %>)<% } %>
+              &mdash; overdue since <%= item.due_date %>
+            </li>
+          <% }) %>
+        </ul>
       </div>
+<<<<<<< HEAD
       <a class="btn btn-outline-primary btn-sm" href="/requests">View requests</a>
     </div>
     <div class="table-responsive">
@@ -53,16 +95,66 @@
     <a href="/equipment" class="btn btn-outline-primary btn-sm">Browse Equipment</a>
   </section>
 <% } %>
+=======
+      <a class="btn btn-warning overdue-alert-action" href="/requests">See Overdue Items</a>
+    </section>
+  <% } %>
+>>>>>>> 39bbc24 (New Update)
 
-<% if (activeItems && activeItems.length > 0) { %>
-  <section class="table-card mb-4" aria-labelledby="active-borrowings-heading">
-    <div class="table-card-heading">
-      <div>
-        <span class="eyebrow">DUE DATE REMINDERS</span>
-        <h2 id="active-borrowings-heading">Your active borrowings</h2>
+  <% if (pendingRequests && pendingRequests.length > 0) { %>
+    <section class="table-card personal-dashboard-details" aria-labelledby="checking-requests-heading">
+      <div class="table-card-heading">
+        <div>
+          <span class="eyebrow">REQUEST STATUS</span>
+          <h2 id="checking-requests-heading">Requests being checked</h2>
+        </div>
+        <a class="btn btn-outline-primary btn-sm" href="/requests">View requests</a>
       </div>
-      <a class="btn btn-outline-primary btn-sm" href="/requests">View requests</a>
+      <div class="table-responsive">
+        <table class="table app-table align-middle mb-0">
+          <thead class="table-dark"><tr><th>Equipment</th><th>Quantity</th><th>Borrow date</th><th>Status</th></tr></thead>
+          <tbody><% pendingRequests.forEach(item => { %>
+            <tr>
+              <td><%= item.equipment_name %></td>
+              <td><%= item.quantity %></td>
+              <td><%= item.borrow_date %></td>
+              <td><span class="badge bg-warning text-dark">Checking for Equipment</span></td>
+            </tr>
+          <% }) %></tbody>
+        </table>
+      </div>
+    </section>
+  <% } %>
+
+  <% if (activeItems && activeItems.length > 0) { %>
+    <section class="table-card personal-dashboard-details" aria-labelledby="active-borrowings-heading">
+      <div class="table-card-heading">
+        <div>
+          <span class="eyebrow">DUE DATE REMINDERS</span>
+          <h2 id="active-borrowings-heading">Your active borrowings</h2>
+        </div>
+        <a class="btn btn-outline-primary btn-sm" href="/requests">View requests</a>
+      </div>
+      <div class="table-responsive">
+        <table class="table app-table align-middle mb-0">
+          <thead class="table-dark"><tr><th>Equipment</th><th>Quantity</th><th>Return by</th></tr></thead>
+          <tbody><% activeItems.forEach(item => { %>
+            <tr><td><%= item.equipment_name %></td><td><%= item.quantity %></td><td><%= item.due_date %></td></tr>
+          <% }) %></tbody>
+        </table>
+      </div>
+    </section>
+  <% } %>
+
+  <section class="personal-dashboard-links" aria-labelledby="student-links-heading">
+    <div class="personal-dashboard-section-heading">
+      <div>
+        <span class="personal-dashboard-eyebrow">QUICK LINKS</span>
+        <h2 id="student-links-heading">What do you need?</h2>
+      </div>
+      <p>Your everyday borrowing tools, all in one place.</p>
     </div>
+<<<<<<< HEAD
     <div class="table-responsive">
       <table class="table app-table align-middle mb-0">
         <thead class="table-dark">
@@ -141,3 +233,24 @@
     </div>
   </div>
 </section>
+=======
+    <div class="personal-link-grid">
+      <a class="personal-link-card" href="/equipment">
+        <span class="personal-link-mark" aria-hidden="true">EQ</span>
+        <span><strong>Browse equipment</strong><small>Check what is available to borrow.</small></span>
+        <span class="personal-link-arrow" aria-hidden="true">&rarr;</span>
+      </a>
+      <a class="personal-link-card" href="/requests">
+        <span class="personal-link-mark" aria-hidden="true">RQ</span>
+        <span><strong>My requests</strong><small>Submit a request or check its status.</small></span>
+        <span class="personal-link-arrow" aria-hidden="true">&rarr;</span>
+      </a>
+      <a class="personal-link-card" href="/notifications">
+        <span class="personal-link-mark" aria-hidden="true">NT</span>
+        <span><strong>Notifications</strong><small>See request updates and reminders.</small></span>
+        <span class="personal-link-arrow" aria-hidden="true">&rarr;</span>
+      </a>
+    </div>
+  </section>
+</div>
+>>>>>>> 39bbc24 (New Update)
