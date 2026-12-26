@@ -42,6 +42,7 @@
           <div class="alert alert-danger" role="alert"><%= error %></div>
         <% } %>
         <form action="/auth/register" method="POST" class="login-form register-form">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
           <div class="mb-3">
             <label for="name" class="form-label">Full Name</label>
             <input id="name" type="text" name="name" class="form-control" required>

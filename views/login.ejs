@@ -45,6 +45,7 @@
           <div class="alert alert-danger" role="alert"><%= error %></div>
         <% } %>
         <form action="/auth/login" method="POST" class="login-form">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
           <div class="mb-3">
             <label for="email" class="form-label">Email Address</label>
             <input id="email" type="email" name="email" class="form-control" placeholder="Your CSPC email" pattern="^[^\s@]+@(my\.)?cspc\.edu\.ph$" title="Students use @my.cspc.edu.ph; teachers, deans, and admins use @cspc.edu.ph." autocomplete="username" required>

@@ -10,6 +10,7 @@
   <div class="table-card-heading">
     <div><span class="eyebrow">RECENT ACTIVITY</span><h2>Your notifications</h2></div>
     <form action="/notifications/read-all" method="POST">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
       <button type="submit" class="btn btn-outline-primary btn-sm">Mark all as read</button>
     </form>
   </div>
@@ -28,6 +29,7 @@
             <td>
               <% if (!notification.read_at) { %>
                 <form action="/notifications/<%= notification.id %>/read" method="POST">
+                  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
                   <button type="submit" class="btn btn-outline-primary btn-sm">Mark read</button>
                 </form>
               <% } else { %><span class="text-muted">Read</span><% } %>
