@@ -1,0 +1,104 @@
+<%- include('partials/header') %>
+
+<section class="page-heading">
+  <span class="eyebrow">RETURN WORKFLOW</span>
+  <h1>Quick Return Review</h1>
+  <p>Check the borrower's photo evidence and condition notes before equipment is returned to availability.</p>
+</section>
+
+<% if (notice) { %><div class="alert alert-info" role="status"><%= notice %></div><% } %>
+
+<section class="return-review-list" aria-label="Returns waiting for review">
+  <% if (!submissions.length) { %>
+    <div class="table-card">
+      <div class="table-empty-state">There are no returns waiting for review.</div>
+    </div>
+  <% } %>
+  <div class="row g-4">
+    <% submissions.forEach(submission => { %>
+      <div class="col-12">
+        <article class="card app-card return-review-card">
+          <div class="card-header app-card-header">
+            <div>
+              <span class="eyebrow">REQUEST #<%= submission.request_id %> - <%= submission.department_code %></span>
+              <h2><%= submission.equipment_name %> <span class="text-muted">x <%= submission.quantity %></span></h2>
+            </div>
+            <span class="badge bg-warning text-dark">Waiting review</span>
+          </div>
+          <div class="card-body">
+            <div class="return-review-details">
+              <div>
+                <dl class="return-review-facts">
+                  <div><dt>Borrower</dt><dd><%= submission.borrower_name %> (<%= submission.borrower_role === 'faculty' ? 'Teacher' : submission.borrower_role %>)</dd></div>
+                  <div><dt>Submitted</dt><dd><%= submission.submitted_at_display %> PHT</dd></div>
+                  <div><dt>Reported condition</dt><dd><%= submission.return_condition %></dd></div>
+                  <div><dt>Remarks</dt><dd><%= submission.remarks || 'No remarks added.' %></dd></div>
+                </dl>
+                <p class="small text-muted mb-0">Reviewing the return will notify the borrower.</p>
+              </div>
+              <div class="return-evidence">
+                <button class="return-evidence-preview" type="button"
+                  data-photo-src="/admin/returns/photo/<%= submission.id %>"
+                  data-photo-alt="Return evidence for <%= submission.equipment_name %>">
+                  <img src="/admin/returns/photo/<%= submission.id %>" alt="Return evidence for <%= submission.equipment_name %>" loading="lazy">
+                  <span>Click to enlarge</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="return-review-actions">
+              <form action="/admin/returns/<%= submission.id %>/approve" method="POST">
+                <button class="btn btn-primary" type="submit">Approve Return</button>
+              </form>
+              <details>
+                <summary class="btn btn-outline-secondary">Request Re-upload</summary>
+                <form action="/admin/returns/<%= submission.id %>/reupload" method="POST" class="return-review-reason-form">
+                  <label class="form-label" for="reupload-reason-<%= submission.id %>">Reason for a new photo</label>
+                  <input id="reupload-reason-<%= submission.id %>" name="reason" class="form-control mb-2" maxlength="500" placeholder="For example: the photo is blurry or does not show the item" required>
+                  <button class="btn btn-sm btn-outline-secondary" type="submit">Send re-upload request</button>
+                </form>
+              </details>
+              <details>
+                <summary class="btn btn-outline-danger">Flag Damage / Missing Part</summary>
+                <form action="/admin/returns/<%= submission.id %>/flag" method="POST" class="return-review-reason-form">
+                  <label class="form-label" for="flag-reason-<%= submission.id %>">Admin remarks</label>
+                  <input id="flag-reason-<%= submission.id %>" name="reason" class="form-control mb-2" maxlength="500" placeholder="Describe the damage or missing part" required>
+                  <button class="btn btn-sm btn-danger" type="submit">Flag return</button>
+                </form>
+              </details>
+            </div>
+          </div>
+        </article>
+      </div>
+    <% }) %>
+  </div>
+</section>
+
+<dialog class="return-photo-dialog" id="return-photo-dialog" aria-label="Return evidence preview">
+  <button type="button" class="btn btn-light btn-sm return-photo-close" data-close-photo-preview>Close</button>
+  <img id="return-photo-large" src="" alt="">
+</dialog>
+
+<script>
+  const photoDialog = document.getElementById('return-photo-dialog');
+  const largePhoto = document.getElementById('return-photo-large');
+  if (photoDialog && largePhoto && typeof photoDialog.showModal === 'function') {
+    document.querySelectorAll('[data-photo-src]').forEach(button => {
+      button.addEventListener('click', () => {
+        largePhoto.src = button.dataset.photoSrc;
+        largePhoto.alt = button.dataset.photoAlt || 'Return evidence';
+        photoDialog.showModal();
+      });
+    });
+    photoDialog.querySelector('[data-close-photo-preview]').addEventListener('click', () => photoDialog.close());
+    photoDialog.addEventListener('click', event => {
+      if (event.target === photoDialog) photoDialog.close();
+    });
+    photoDialog.addEventListener('close', () => {
+      largePhoto.src = '';
+      largePhoto.alt = '';
+    });
+  }
+</script>
+
+<%- include('partials/footer') %>

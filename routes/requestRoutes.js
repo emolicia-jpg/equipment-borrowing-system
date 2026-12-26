@@ -1,9 +1,12 @@
 const express = require('express');
 const router = express.Router();
+const fs = require('fs');
+const path = require('path');
 const db = require('../config/database');
 const { isAuthenticated, authorizeRoles } = require('../middleware/auth');
 const logAudit = require('../utils/audit');
 const { notifyUser } = require('../utils/notifications');
+const { returnUpload } = require('../utils/returnUploads');
 
 function isValidDate(value) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
@@ -49,6 +52,33 @@ function requestScope(user) {
   return { sql: clauses.length ? ` WHERE ${clauses.join(' AND ')}` : '', params };
 }
 
+async function removeReturnPhoto(filePath) {
+  if (!filePath) return;
+  try {
+    await fs.promises.unlink(filePath);
+  } catch (err) {
+    if (err.code !== 'ENOENT') console.error('Unable to remove invalid return evidence upload:', err);
+  }
+}
+
+function hasValidImageSignature(filePath, mimeType) {
+  const descriptor = fs.openSync(filePath, 'r');
+  try {
+    const header = Buffer.alloc(12);
+    const bytesRead = fs.readSync(descriptor, header, 0, header.length, 0);
+    if (mimeType === 'image/jpeg') {
+      return bytesRead >= 3 && header[0] === 0xff && header[1] === 0xd8 && header[2] === 0xff;
+    }
+    if (mimeType === 'image/png') {
+      return bytesRead >= 8 && header.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]));
+    }
+    return mimeType === 'image/webp' && bytesRead >= 12 &&
+      header.toString('ascii', 0, 4) === 'RIFF' && header.toString('ascii', 8, 12) === 'WEBP';
+  } finally {
+    fs.closeSync(descriptor);
+  }
+}
+
 router.get('/', isAuthenticated, (req, res) => {
   const scope = requestScope(req.session.user);
   db.all(
@@ -59,10 +89,13 @@ router.get('/', isAuthenticated, (req, res) => {
       DATE_FORMAT(TIMESTAMP(requests.requested_start_date, requests.requested_start_time), '%Y-%m-%dT%H:%i') AS borrow_datetime,
       DATE_FORMAT(TIMESTAMP(requests.requested_due_date, requests.requested_due_time), '%Y-%m-%dT%H:%i') AS return_datetime,
       requests.pre_condition, requests.post_condition, requests.decision_note,
+      latest_return.return_condition AS latest_return_condition,
       CASE LOWER(requests.status)
         WHEN 'pending' THEN 'Pending' WHEN 'approved' THEN 'Approved'
         WHEN 'rejected' THEN 'Rejected' WHEN 'borrowed' THEN 'Borrowed'
         WHEN 'returned' THEN 'Returned' WHEN 'returned_for_correction' THEN 'Correction Required'
+        WHEN 'pending_return_review' THEN 'Return Under Review'
+        WHEN 'return_flagged' THEN 'Return Flagged'
         ELSE requests.status
       END AS status,
       users.full_name AS borrower_name, equipment.name AS equipment_name,
@@ -71,6 +104,10 @@ router.get('/', isAuthenticated, (req, res) => {
      FROM borrow_requests requests
      JOIN users ON requests.user_id = users.id
      JOIN equipment ON requests.equipment_id = equipment.id
+     LEFT JOIN return_submissions latest_return ON latest_return.id = (
+       SELECT MAX(submissions.id) FROM return_submissions submissions
+       WHERE submissions.request_id = requests.id
+     )
      ${scope.sql}
      ORDER BY requests.id DESC`,
     scope.params,
@@ -86,7 +123,8 @@ router.get('/', isAuthenticated, (req, res) => {
       function renderPage(availableEq) {
         const messages = {
           availability: 'That equipment is no longer available for the selected schedule. Choose another item or time.',
-          corrected: 'Your corrected request was submitted.'
+          corrected: 'Your corrected request was submitted.',
+          'return-submitted': 'Return evidence submitted. The equipment will remain unavailable until it is reviewed.'
         };
         res.render('request', {
           user,
@@ -144,9 +182,9 @@ router.post('/submit', isAuthenticated, authorizeRoles('student', 'faculty'), as
         `SELECT COALESCE(SUM(quantity), 0) AS reserved_qty
          FROM borrow_requests
          WHERE equipment_id = ?
-           AND LOWER(status) IN ('pending', 'approved', 'borrowed')
+           AND LOWER(status) IN ('pending', 'approved', 'borrowed', 'pending_return_review')
            AND (
-             (LOWER(status) = 'borrowed'
+             (LOWER(status) IN ('borrowed', 'pending_return_review')
                AND TIMESTAMP(requested_start_date, requested_start_time) <= ?)
              OR (LOWER(status) IN ('pending', 'approved')
                AND TIMESTAMP(requested_start_date, requested_start_time) <= ?
@@ -379,9 +417,9 @@ router.post('/resubmit/:id', isAuthenticated, authorizeRoles('student', 'faculty
         `SELECT COALESCE(SUM(quantity), 0) AS reserved_qty
          FROM borrow_requests
          WHERE equipment_id = ? AND id <> ?
-           AND LOWER(status) IN ('pending', 'approved', 'borrowed')
+           AND LOWER(status) IN ('pending', 'approved', 'borrowed', 'pending_return_review')
            AND (
-             (LOWER(status) = 'borrowed'
+             (LOWER(status) IN ('borrowed', 'pending_return_review')
                AND TIMESTAMP(requested_start_date, requested_start_time) <= ?)
              OR (LOWER(status) IN ('pending', 'approved')
                AND TIMESTAMP(requested_start_date, requested_start_time) <= ?
@@ -431,74 +469,96 @@ router.post('/resubmit/:id', isAuthenticated, authorizeRoles('student', 'faculty
   });
 });
 
-router.post('/return/:id', isAuthenticated, authorizeRoles('admin', 'department_admin', 'custodian'), async (req, res) => {
+async function submitReturnEvidence(req, res) {
   const requestId = Number(req.params.id);
-  const condition = typeof req.body.post_condition === 'string' ? req.body.post_condition.trim() : 'Returned Good';
+  const condition = typeof req.body.return_condition === 'string' ? req.body.return_condition.trim() : '';
+  const remarks = typeof req.body.remarks === 'string' ? req.body.remarks.trim() : '';
+  const allowedConditions = ['Good', 'Minor Wear', 'Damaged', 'Missing Accessory'];
   if (!Number.isSafeInteger(requestId) || requestId < 1 ||
-      !['Returned Good', 'Returned Damaged', 'Returned Lost'].includes(condition)) {
-    return res.status(400).send('Select a valid request and return condition.');
+      !allowedConditions.includes(condition) || remarks.length > 1000) {
+    await removeReturnPhoto(req.file && req.file.path);
+    return res.status(400).send('Select a valid return condition and enter remarks of no more than 1,000 characters.');
+  }
+  if (!req.file) return res.status(400).send('Photo evidence is required before submitting a return.');
+  try {
+    if (!hasValidImageSignature(req.file.path, req.file.mimetype)) {
+      await removeReturnPhoto(req.file.path);
+      return res.status(400).send('The uploaded file is not a valid JPG, PNG, or WebP image.');
+    }
+  } catch (err) {
+    await removeReturnPhoto(req.file.path);
+    console.error('Unable to inspect return evidence upload:', err);
+    return res.status(500).send('Unable to verify the uploaded return photo.');
   }
 
-  let borrowerId;
+  let submissionId;
   try {
     await db.transaction(async (connection) => {
-      const scope = req.session.user.role === 'admin' ? '' : ' AND requests.department_id = ?';
-      const params = req.session.user.role === 'admin'
-        ? [requestId]
-        : [requestId, req.session.user.departmentId];
-      const [rows] = await connection.query(
-        `SELECT requests.id, requests.user_id, requests.equipment_id, requests.quantity, requests.status,
-          equipment.total_quantity AS total_qty
-         FROM borrow_requests requests
-         JOIN equipment ON equipment.id = requests.equipment_id
-         WHERE requests.id = ?${scope} FOR UPDATE`,
-        params
+      const [requests] = await connection.query(
+        `SELECT id, equipment_id, department_id, status
+         FROM borrow_requests
+         WHERE id = ? AND user_id = ? AND department_id = ?
+         FOR UPDATE`,
+        [requestId, req.session.user.id, req.session.user.departmentId]
       );
-      const request = rows[0];
+      const request = requests[0];
       if (!request || request.status.toLowerCase() !== 'borrowed') throw new Error('REQUEST_NOT_BORROWED');
-      borrowerId = request.user_id;
-
-      if (condition === 'Returned Good') {
-        await connection.query(
-          'UPDATE equipment SET available_qty = available_qty + ? WHERE id = ?',
-          [request.quantity, request.equipment_id]
-        );
-      } else if (condition === 'Returned Damaged') {
-        await connection.query(
-          "UPDATE equipment SET status = 'Maintenance', `condition` = 'Damaged' WHERE id = ?",
-          [request.equipment_id]
-        );
-      } else {
-        if (Number(request.total_qty) < Number(request.quantity)) throw new Error('INVALID_LOST_QUANTITY');
-        await connection.query(
-          "UPDATE equipment SET total_quantity = total_quantity - ?, `condition` = 'Lost', status = 'Maintenance' WHERE id = ?",
-          [request.quantity, request.equipment_id]
-        );
-      }
+      const [insertResult] = await connection.query(
+        `INSERT INTO return_submissions
+          (request_id, return_condition, remarks, photo_path, status)
+         VALUES (?, ?, ?, ?, 'pending')`,
+        [requestId, condition, remarks || null, `uploads/returns/${path.basename(req.file.path)}`]
+      );
+      submissionId = insertResult.insertId;
       await connection.query(
-        "UPDATE borrow_requests SET status = 'returned', post_condition = ?, returned_at = CURRENT_TIMESTAMP WHERE id = ?",
-        [condition, requestId]
+        `UPDATE borrow_requests
+         SET status = 'pending_return_review', decision_note = NULL
+         WHERE id = ?`,
+        [requestId]
       );
     });
   } catch (err) {
-    if (err.message === 'REQUEST_NOT_BORROWED') return res.status(409).send('This request is no longer active.');
-    if (err.message === 'INVALID_LOST_QUANTITY') return res.status(409).send('The lost quantity exceeds the recorded asset quantity.');
-    console.error('Unable to record equipment return:', err);
-    return res.status(500).send('Unable to record equipment return.');
+    await removeReturnPhoto(req.file.path);
+    if (err.message === 'REQUEST_NOT_BORROWED') {
+      return res.status(409).send('This request is no longer active or does not belong to your account.');
+    }
+    console.error('Unable to submit return evidence:', err);
+    return res.status(500).send('Unable to submit return evidence.');
   }
 
   try {
-    await notifyUser(borrowerId, 'request_returned', `The return was recorded with condition: ${condition}.`, requestId);
+    await notifyUser(
+      req.session.user.id,
+      'return_submitted',
+      'Your return evidence was submitted and is waiting for review.',
+      requestId
+    );
   } catch (err) {
-    console.error('Unable to notify borrower about equipment return:', err);
-    return res.status(500).send('Equipment return was recorded, but its notification could not be saved.');
+    console.error('Unable to notify borrower about return submission:', err);
+    return res.status(500).send('Return evidence was submitted, but its notification could not be saved.');
   }
-  logAudit(req, 'request.returned', 'request', requestId, { condition }, (auditError) => {
+  logAudit(req, 'return.submitted', 'request', requestId, { condition, submissionId }, (auditError) => {
     if (auditError) {
-      console.error('Unable to record equipment return:', auditError);
-      return res.status(500).send('Equipment was returned, but its audit record could not be saved.');
+      console.error('Unable to record return submission:', auditError);
+      return res.status(500).send('Return evidence was submitted, but its audit record could not be saved.');
     }
-    res.redirect('/requests');
+    res.redirect('/requests?notice=return-submitted');
+  });
+}
+
+router.post('/return/:id', isAuthenticated, authorizeRoles('student', 'faculty'), (req, res) => {
+  returnUpload.single('photo_evidence')(req, res, (uploadError) => {
+    if (uploadError) {
+      if (uploadError.code === 'LIMIT_FILE_SIZE') {
+        return res.status(413).send('Return photos must be 5 MB or smaller.');
+      }
+      console.error('Unable to accept return evidence upload:', uploadError);
+      return res.status(400).send(uploadError.message || 'Unable to accept the return photo.');
+    }
+    submitReturnEvidence(req, res).catch((err) => {
+      console.error('Unexpected error while submitting return evidence:', err);
+      res.status(500).send('Unable to submit return evidence.');
+    });
   });
 });
 

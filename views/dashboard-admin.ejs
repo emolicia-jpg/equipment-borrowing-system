@@ -81,7 +81,7 @@
       <a class="action-card" href="/equipment">
         <span class="action-icon equipment-icon" aria-hidden="true">02</span>
         <span class="action-card-copy">
-          <strong>Browse Equipment</strong>
+          <strong>Manage Equipment</strong>
           <span>Browse and manage equipment across departments.</span>
         </span>
         <span class="action-arrow" aria-hidden="true">&rarr;</span>
@@ -98,8 +98,19 @@
       </a>
     </div>
     <div class="col-md-6">
-      <a class="action-card" href="/notifications">
+      <a class="action-card" href="/admin/returns">
         <span class="action-icon request-icon" aria-hidden="true">04</span>
+        <span class="action-card-copy">
+          <strong>Quick Return Review</strong>
+          <span>Review submitted return photos and equipment condition.</span>
+        </span>
+        <span class="return-review-badge"><%= returnReviewCount %> waiting review</span>
+        <span class="action-arrow" aria-hidden="true">&rarr;</span>
+      </a>
+    </div>
+    <div class="col-md-6">
+      <a class="action-card" href="/notifications">
+        <span class="action-icon request-icon" aria-hidden="true">05</span>
         <span class="action-card-copy">
           <strong>Notifications</strong>
           <span>Review request updates and return-date reminders.</span>
@@ -109,7 +120,7 @@
     </div>
     <div class="col-md-6">
       <a class="action-card" href="/reports">
-        <span class="action-icon request-icon" aria-hidden="true">05</span>
+        <span class="action-icon request-icon" aria-hidden="true">06</span>
         <span class="action-card-copy">
           <strong>Asset Reports</strong>
           <span>Preview current loans, history, utilization, and asset condition.</span>

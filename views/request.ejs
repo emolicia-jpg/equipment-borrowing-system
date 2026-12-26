@@ -67,6 +67,45 @@
     </div>
   </div>
 </dialog>
+<dialog class="borrow-request-dialog" id="return-evidence-dialog" aria-labelledby="return-evidence-heading" aria-describedby="return-evidence-description">
+  <div class="card app-card">
+    <div class="card-header app-card-header">
+      <div>
+        <span class="eyebrow">RETURN ITEM</span>
+        <h2 id="return-evidence-heading">Submit return evidence</h2>
+      </div>
+      <button type="button" class="btn btn-outline-secondary btn-sm" data-close-return-dialog>Close</button>
+    </div>
+    <div class="card-body">
+      <p id="return-evidence-description" class="text-muted mb-4">Add the item's condition and one clear photo. The item stays unavailable until an administrator reviews it.</p>
+      <form id="return-evidence-form" action="" method="POST" enctype="multipart/form-data" class="row g-3">
+        <div class="col-12">
+          <label for="return-condition" class="form-label">Return condition</label>
+          <select id="return-condition" name="return_condition" class="form-select" required>
+            <option value="Good">Good</option>
+            <option value="Minor Wear">Minor Wear</option>
+            <option value="Damaged">Damaged</option>
+            <option value="Missing Accessory">Missing Accessory</option>
+          </select>
+        </div>
+        <div class="col-12">
+          <label for="return-remarks" class="form-label">Remarks <span class="text-muted">(optional)</span></label>
+          <textarea id="return-remarks" name="remarks" class="form-control" rows="3" maxlength="1000" placeholder="Add any details the reviewer should know."></textarea>
+        </div>
+        <div class="col-12">
+          <label for="return-photo" class="form-label">Photo evidence <span class="text-danger">(required)</span></label>
+          <input id="return-photo" name="photo_evidence" type="file" class="form-control" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" required>
+          <div class="form-text">JPG, PNG, or WebP only; maximum file size 5 MB.</div>
+          <p id="return-photo-validation" class="small text-danger mt-2 mb-0" role="status" aria-live="polite"></p>
+        </div>
+        <div class="col-12 d-flex justify-content-end gap-2">
+          <button type="button" class="btn btn-outline-secondary" data-close-return-dialog>Cancel</button>
+          <button type="submit" class="btn btn-primary">Submit return for review</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</dialog>
 <% } %>
 
 <div class="table-card">
@@ -95,12 +134,13 @@
             <td><%= reqItem.purpose %></td>
             <td><%= reqItem.borrow_date %> to <%= reqItem.return_date %></td>
             <td>
-              <span class="badge <%= reqItem.is_overdue ? 'bg-danger' : '' %> <%= !reqItem.is_overdue && (reqItem.status === 'Approved' || reqItem.status === 'Borrowed') ? 'bg-primary' : '' %> <%= reqItem.status === 'Returned' ? 'bg-success' : '' %> <%= reqItem.status === 'Pending' || reqItem.status === 'Correction Required' ? 'bg-warning text-dark' : '' %> <%= reqItem.status === 'Rejected' || reqItem.status === 'Denied' ? 'bg-danger' : '' %>">
+              <span class="badge <%= reqItem.is_overdue ? 'bg-danger' : '' %> <%= !reqItem.is_overdue && (reqItem.status === 'Approved' || reqItem.status === 'Borrowed') ? 'bg-primary' : '' %> <%= reqItem.status === 'Returned' ? 'bg-success' : '' %> <%= reqItem.status === 'Pending' || reqItem.status === 'Correction Required' || reqItem.status === 'Return Under Review' ? 'bg-warning text-dark' : '' %> <%= reqItem.status === 'Rejected' || reqItem.status === 'Denied' || reqItem.status === 'Return Flagged' ? 'bg-danger' : '' %>">
                 <%= reqItem.is_overdue ? 'Overdue' : reqItem.status === 'Denied' ? 'Rejected' : reqItem.status === 'Pending' && (user.role === 'student' || user.role === 'faculty') ? 'Checking for Equipment' : reqItem.status %>
               </span>
               <% if (reqItem.decision_note) { %><br><small class="text-muted"><%= reqItem.decision_note %></small><% } %>
               <% if (reqItem.pre_condition) { %><br><small class="text-muted">Release: <%= reqItem.pre_condition %></small><% } %>
               <% if (reqItem.post_condition) { %><br><small class="text-muted">Return: <%= reqItem.post_condition %></small><% } %>
+              <% if (reqItem.latest_return_condition) { %><br><small class="text-muted">Submitted return: <%= reqItem.latest_return_condition %></small><% } %>
             </td>
             <td>
               <% if ((user.role === 'admin' || user.role === 'department_admin' || user.role === 'custodian') && reqItem.status === 'Pending') { %>
@@ -132,13 +172,9 @@
                     <button class="btn btn-sm btn-secondary">Send correction request</button>
                   </form>
                 </details>
-              <% } else if ((user.role === 'admin' || user.role === 'department_admin' || user.role === 'custodian') && reqItem.status === 'Borrowed') { %>
-                <form action="/requests/return/<%= reqItem.id %>" method="POST" class="table-actions">
-                  <select name="post_condition" class="form-select form-select-sm" aria-label="Return condition for request <%= reqItem.id %>">
-                    <option value="Returned Good">Good</option><option value="Returned Damaged">Damaged</option><option value="Returned Lost">Lost</option>
-                  </select>
-                  <button class="btn btn-sm btn-outline-primary">Record return</button>
-                </form>
+              <% } else if ((user.role === 'student' || user.role === 'faculty') && reqItem.status === 'Borrowed') { %>
+                <button type="button" class="btn btn-sm btn-primary" data-open-return-dialog
+                  data-request-id="<%= reqItem.id %>" data-equipment-name="<%= reqItem.equipment_name %>">Return item</button>
               <% } else if ((user.role === 'student' || user.role === 'faculty') && reqItem.status === 'Correction Required') { %>
                 <details>
                   <summary class="btn btn-sm btn-primary">Update request</summary>
@@ -232,6 +268,40 @@
       if (!selected || Number(quantityInput.value) > Number(selected.dataset.available || 0)) {
         event.preventDefault();
         availabilityMessage.textContent = 'Choose an available quantity for the selected schedule.';
+      }
+    });
+  }
+
+  const returnDialog = document.getElementById('return-evidence-dialog');
+  const returnForm = document.getElementById('return-evidence-form');
+  const returnPhoto = document.getElementById('return-photo');
+  const returnPhotoValidation = document.getElementById('return-photo-validation');
+  if (returnDialog && returnForm && typeof returnDialog.showModal === 'function') {
+    document.querySelectorAll('[data-open-return-dialog]').forEach(button => {
+      button.addEventListener('click', () => {
+        returnForm.reset();
+        returnForm.action = `/requests/return/${button.dataset.requestId}`;
+        document.getElementById('return-evidence-heading').textContent = `Return ${button.dataset.equipmentName}`;
+        returnPhotoValidation.textContent = '';
+        returnDialog.showModal();
+      });
+    });
+    returnDialog.querySelectorAll('[data-close-return-dialog]').forEach(button => {
+      button.addEventListener('click', () => returnDialog.close());
+    });
+    returnDialog.addEventListener('click', event => {
+      if (event.target === returnDialog) returnDialog.close();
+    });
+    returnForm.addEventListener('submit', event => {
+      const file = returnPhoto.files[0];
+      const allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
+      if (!file || !allowedTypes.includes(file.type) || file.size > 5 * 1024 * 1024) {
+        event.preventDefault();
+        returnPhotoValidation.textContent = !file
+          ? 'Choose a photo before submitting.'
+          : file.size > 5 * 1024 * 1024
+            ? 'The photo must be 5 MB or smaller.'
+            : 'Choose a JPG, PNG, or WebP image.';
       }
     });
   }

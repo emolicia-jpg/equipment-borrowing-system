@@ -88,7 +88,9 @@ function toReportRows({ equipment, requests, utilization }) {
     ...requests.map((item) => [
       String(item.status).toLowerCase() === 'borrowed'
         ? item.is_overdue ? 'Overdue borrowing' : 'Current loan'
-        : String(item.status).toLowerCase() === 'returned' ? 'Borrowing history' : 'Request history',
+        : String(item.status).toLowerCase() === 'returned' ? 'Borrowing history'
+          : String(item.status).toLowerCase() === 'pending_return_review' ? 'Return pending review'
+            : String(item.status).toLowerCase() === 'return_flagged' ? 'Flagged return' : 'Request history',
       item.department_code,
       item.equipment_name,
       item.borrower_name,
