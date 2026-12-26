@@ -1,6 +1,12 @@
+
 require('dotenv').config();
 const express = require('express');
 const session = require('express-session');
+const MySQLStore = require('express-mysql-session')(session);
+const {
+  generateCsrfToken,
+  verifyCsrfToken
+} = require('./middleware/csrf');
 const path = require('path');
 
 const authRoutes = require('./routes/authRoutes');
@@ -27,13 +33,39 @@ app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'views'));
 
 // Session Config
+let sessionStore;
+if (process.env.NODE_ENV !== 'test') {
+  sessionStore = new MySQLStore({
+    host: process.env.DB_HOST,
+    port: Number(process.env.DB_PORT || 3306),
+    user: process.env.DB_USER,
+    password: process.env.DB_PASSWORD,
+    database: process.env.DB_NAME,
+    ssl: process.env.DB_SSL === 'true' ? {} : undefined
+  });
+}
+
+if (process.env.NODE_ENV === 'production') app.set('trust proxy', 1);
+
 app.use(session({
+  store: sessionStore,
+  name: 'sid',
   secret: process.env.SESSION_SECRET || 'default_secret',
   resave: false,
   saveUninitialized: false,
-  cookie: { maxAge: 3600000 } // 1 hour
+  cookie: {
+    httpOnly: true,
+    sameSite: 'lax',
+    secure: process.env.NODE_ENV === 'production',
+    maxAge: 3600000
+  }
 }));
 
+// CSRF Protection
+app.use(generateCsrfToken);
+app.use(verifyCsrfToken);
+
+// Global Variables
 app.use((req, res, next) => {
   res.locals.currentPath = req.path;
   res.locals.user = req.session ? req.session.user : null;
@@ -181,13 +213,13 @@ app.get('/dashboard', async (req, res) => {
       [req.session.user.id]
     );
     const [activeBorrowings] = await db.query(
-    `SELECT requests.id, requests.quantity, equipment.name AS equipment_name,
-      DATE_FORMAT(TIMESTAMP(requests.requested_due_date, requests.requested_due_time), '%b %e, %Y %h:%i %p') AS due_date,
-      (TIMESTAMP(requests.requested_due_date, requests.requested_due_time) < CURRENT_TIMESTAMP) AS is_overdue
-     FROM borrow_requests requests
-     JOIN equipment ON requests.equipment_id = equipment.id
-     WHERE requests.user_id = ? AND requests.department_id = ? AND LOWER(requests.status) = 'borrowed'
-     ORDER BY requests.requested_due_date, requests.requested_due_time`,
+      `SELECT requests.id, requests.quantity, equipment.name AS equipment_name,
+        DATE_FORMAT(TIMESTAMP(requests.requested_due_date, requests.requested_due_time), '%b %e, %Y %h:%i %p') AS due_date,
+        (TIMESTAMP(requests.requested_due_date, requests.requested_due_time) < CURRENT_TIMESTAMP) AS is_overdue
+       FROM borrow_requests requests
+       JOIN equipment ON requests.equipment_id = equipment.id
+       WHERE requests.user_id = ? AND requests.department_id = ? AND LOWER(requests.status) = 'borrowed'
+       ORDER BY requests.requested_due_date, requests.requested_due_time`,
       [req.session.user.id, req.session.user.departmentId]
     );
     return res.render('dashboard', {
@@ -208,8 +240,10 @@ app.get('/', (req, res) => {
   res.redirect('/auth/login');
 });
 
-// Start Server
-const PORT = process.env.PORT || 3000;
-app.listen(PORT, () => {
-  console.log(`Server running on http://localhost:${PORT}`);
+// Health Check
+app.get('/health', (req, res) => {
+  res.json({ status: 'ok' });
 });
+
+// Export Express App for Testing
+module.exports = app;

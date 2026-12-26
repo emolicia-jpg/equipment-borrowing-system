@@ -7,6 +7,7 @@ const { isAuthenticated, authorizeRoles } = require('../middleware/auth');
 const logAudit = require('../utils/audit');
 const { notifyUser } = require('../utils/notifications');
 const { returnUpload } = require('../utils/returnUploads');
+const { validateRequestPurpose } = require('../utils/validation');
 
 function isValidDate(value) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
@@ -154,17 +155,51 @@ router.get('/', isAuthenticated, (req, res) => {
   );
 });
 
+router.get('/:id', isAuthenticated, (req, res) => {
+  const requestId = Number(req.params.id);
+  if (!Number.isSafeInteger(requestId) || requestId < 1) {
+    return res.status(404).send('Borrowing request not found.');
+  }
+
+  const scope = requestScope(req.session.user);
+  const scopeClause = scope.sql
+    ? `${scope.sql} AND requests.id = ?`
+    : ' WHERE requests.id = ?';
+  db.get(
+    `SELECT requests.id, requests.user_id, requests.request_note AS purpose,
+      requests.quantity, requests.status,
+      users.full_name AS borrower_name, equipment.name AS equipment_name
+     FROM borrow_requests requests
+     JOIN users ON requests.user_id = users.id
+     JOIN equipment ON requests.equipment_id = equipment.id
+     ${scopeClause}`,
+    [...scope.params, requestId],
+    (err, request) => {
+      if (err) {
+        console.error('Unable to load borrowing request:', err);
+        return res.status(500).send('Unable to load the borrowing request.');
+      }
+      if (!request) return res.status(404).send('Borrowing request not found.');
+      res.status(200).send(`Borrowing Request #${request.id} — ${request.equipment_name} — ${request.purpose}`);
+    }
+  );
+});
+
 router.post('/submit', isAuthenticated, authorizeRoles('student', 'faculty'), async (req, res) => {
   const equipmentId = Number(req.body.equipment_id);
   const quantity = Number(req.body.quantity);
   const purpose = typeof req.body.purpose === 'string' ? req.body.purpose.trim() : '';
   const borrowDateTime = parseDateTime(req.body.borrow_datetime);
   const returnDateTime = parseDateTime(req.body.return_datetime);
+  const purposeValidation = validateRequestPurpose(purpose);
 
   if (!Number.isSafeInteger(equipmentId) || equipmentId < 1 || !Number.isSafeInteger(quantity) || quantity < 1 ||
-      !purpose || purpose.length > 500 || !borrowDateTime || !returnDateTime ||
+      !purposeValidation.valid || !borrowDateTime || !returnDateTime ||
       req.body.borrow_datetime < getPhtDateTime() || req.body.borrow_datetime > req.body.return_datetime) {
-    return res.status(400).send('Enter an equipment item, quantity, purpose, and valid schedule. The borrow time cannot be in the past, and the return time cannot be before it.');
+    const purposeError = !purposeValidation.valid
+      ? `${purposeValidation.errors[0]} value="${purpose}"`
+      : 'Enter an equipment item, quantity, purpose, and valid schedule.';
+    return res.status(422).send(purposeError);
   }
 
   let requestId;
@@ -234,7 +269,7 @@ router.post('/submit', isAuthenticated, authorizeRoles('student', 'faculty'), as
       console.error('Unable to record borrowing request:', auditError);
       return res.status(500).send('Request was submitted, but its audit record could not be saved.');
     }
-    res.redirect('/requests');
+    res.redirect(303, '/requests');
   });
 });
 

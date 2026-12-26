@@ -39,11 +39,13 @@
             <td>
               <div class="table-actions">
                 <form action="/requests/release/<%= request.id %>" method="POST">
+                  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
                   <button class="btn btn-sm btn-primary">Approve &amp; release</button>
                 </form>
                 <details>
                   <summary class="btn btn-sm btn-outline-danger">Reject</summary>
                   <form action="/requests/reject/<%= request.id %>" method="POST" class="mt-2">
+                    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
                     <label class="visually-hidden" for="pending-reject-reason-<%= request.id %>">Reason for rejection</label>
                     <input id="pending-reject-reason-<%= request.id %>" name="reason" class="form-control form-control-sm mb-2" maxlength="500" placeholder="Reason" required>
                     <button class="btn btn-sm btn-danger">Confirm rejection</button>

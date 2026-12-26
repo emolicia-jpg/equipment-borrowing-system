@@ -5,11 +5,12 @@ require('dotenv').config();
 // The database and tables are created in phpMyAdmin (schema.sql or the migration script).
 // This file only connects to it and creates one demo account per supported account type.
 const pool = mysql.createPool({
-  host: process.env.DB_HOST || 'localhost',
+  host: process.env.DB_HOST,
   port: Number(process.env.DB_PORT) || 3306,
-  user: process.env.DB_USER || 'root',
-  password: process.env.DB_PASSWORD || '', // XAMPP default: empty
-  database: process.env.DB_NAME || 'equipment_borrowing_system',
+  user: process.env.DB_USER,
+  password: process.env.DB_PASSWORD,
+  database: process.env.DB_NAME,
+  ssl: process.env.DB_SSL === 'true' ? {} : undefined,
   waitForConnections: true,
   connectionLimit: 10
 });
@@ -58,6 +59,11 @@ async function ensureUser(name, email, plainPassword, role, departmentId) {
 }
 
 const ready = (async () => {
+  if (process.env.NODE_ENV === 'test') {
+    await pool.query('SELECT 1');
+    console.log('Test database connected. Demo account initialization skipped.');
+    return;
+  }
   await pool.query('SELECT 1'); // test connection
   const [departments] = await pool.query('SELECT id FROM departments WHERE code = ?', ['CCS']);
   if (!departments.length) {
@@ -84,6 +90,10 @@ function normalize(params, callback) {
 
 const db = {
   ready,
+
+  async end() {
+    await pool.end();
+  },
 
   get(sql, params, callback) {
     [params, callback] = normalize(params, callback);

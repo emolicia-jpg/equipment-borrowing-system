@@ -31,6 +31,7 @@
     <div class="card-body">
       <p id="borrow-request-description" class="text-muted mb-4">Choose equipment, enter your purpose, and select a borrowing schedule.</p>
       <form action="/requests/submit" method="POST" class="row g-3 schedule-form" id="borrow-request-form">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
         <div class="col-md-4">
           <label for="request-equipment" class="form-label">Equipment</label>
           <select id="request-equipment" name="equipment_id" class="form-select" required>
@@ -146,9 +147,11 @@
               <% if ((user.role === 'admin' || user.role === 'department_admin' || user.role === 'custodian') && reqItem.status === 'Pending') { %>
                 <div class="table-actions">
                   <form action="/requests/release/<%= reqItem.id %>" method="POST"><button class="btn btn-sm btn-primary">Approve &amp; release</button></form>
+                  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
                   <details>
                     <summary class="btn btn-sm btn-outline-danger">Reject</summary>
                     <form action="/requests/reject/<%= reqItem.id %>" method="POST" class="mt-2">
+                      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
                       <label class="visually-hidden" for="reject-reason-<%= reqItem.id %>">Reason for rejection</label>
                       <input id="reject-reason-<%= reqItem.id %>" name="reason" class="form-control form-control-sm mb-2" maxlength="500" placeholder="Reason" required>
                       <button class="btn btn-sm btn-danger">Confirm rejection</button>
@@ -157,6 +160,7 @@
                   <details>
                     <summary class="btn btn-sm btn-outline-secondary">Return for correction</summary>
                     <form action="/requests/return-for-correction/<%= reqItem.id %>" method="POST" class="mt-2">
+                      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
                       <label class="visually-hidden" for="correction-reason-<%= reqItem.id %>">Correction reason</label>
                       <input id="correction-reason-<%= reqItem.id %>" name="reason" class="form-control form-control-sm mb-2" maxlength="500" placeholder="What should be corrected?" required>
                       <button class="btn btn-sm btn-secondary">Send correction request</button>
@@ -167,6 +171,7 @@
                 <details>
                   <summary class="btn btn-sm btn-outline-secondary">Return for correction</summary>
                   <form action="/requests/return-for-correction/<%= reqItem.id %>" method="POST" class="mt-2">
+                    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
                     <label class="visually-hidden" for="coordinator-correction-<%= reqItem.id %>">Correction reason</label>
                     <input id="coordinator-correction-<%= reqItem.id %>" name="reason" class="form-control form-control-sm mb-2" maxlength="500" placeholder="What should be corrected?" required>
                     <button class="btn btn-sm btn-secondary">Send correction request</button>
@@ -175,10 +180,19 @@
               <% } else if ((user.role === 'student' || user.role === 'faculty') && reqItem.status === 'Borrowed') { %>
                 <button type="button" class="btn btn-sm btn-primary" data-open-return-dialog
                   data-request-id="<%= reqItem.id %>" data-equipment-name="<%= reqItem.equipment_name %>">Return item</button>
+              <% } else if ((user.role === 'admin' || user.role === 'department_admin' || user.role === 'custodian') && reqItem.status === 'Borrowed') { %>
+                <form action="/requests/return/<%= reqItem.id %>" method="POST" class="table-actions">
+                  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                  <select name="post_condition" class="form-select form-select-sm" aria-label="Return condition for request <%= reqItem.id %>">
+                    <option value="Returned Good">Good</option><option value="Returned Damaged">Damaged</option><option value="Returned Lost">Lost</option>
+                  </select>
+                  <button class="btn btn-sm btn-outline-primary">Record return</button>
+                </form>
               <% } else if ((user.role === 'student' || user.role === 'faculty') && reqItem.status === 'Correction Required') { %>
                 <details>
                   <summary class="btn btn-sm btn-primary">Update request</summary>
                   <form action="/requests/resubmit/<%= reqItem.id %>" method="POST" class="row g-2 mt-2 schedule-form">
+                    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
                     <div class="col-12"><label class="form-label" for="corrected-purpose-<%= reqItem.id %>">Purpose</label><input id="corrected-purpose-<%= reqItem.id %>" name="purpose" class="form-control form-control-sm" maxlength="500" value="<%= reqItem.purpose %>" required></div>
                     <div class="col-12"><label class="form-label" for="corrected-quantity-<%= reqItem.id %>">Quantity</label><input id="corrected-quantity-<%= reqItem.id %>" name="quantity" type="number" min="1" value="<%= reqItem.quantity %>" class="form-control form-control-sm" required></div>
                     <div class="col-12"><label class="form-label" for="corrected-borrow-<%= reqItem.id %>">Borrow date and time</label><input id="corrected-borrow-<%= reqItem.id %>" name="borrow_datetime" type="datetime-local" min="<%= todayDate %>" value="<%= reqItem.borrow_datetime %>" class="form-control form-control-sm" required></div>

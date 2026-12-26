@@ -1,0 +1,111 @@
+
+> equipment-borrowing-system@1.0.0 test
+> vitest run --reporter=verbose
+
+
+ RUN  v5.1.2 C:/xampp/htdocs/equipment-borrowing-system
+
+◇ injected env (7) from .env.test
+stderr | tests/routes.test.js
+◇ injected env (7) from .env.test
+
+stderr | tests/routes.test.js
+◇ injected env (1) from .env
+◇ injected env (0) from .env
+
+stdout | tests/routes.test.js > public routes > GET /health reports ok
+Test database connected. Demo account initialization skipped.
+
+ ✓ tests/routes.test.js > public routes > GET /health reports ok 29ms
+ ✓ tests/routes.test.js > anonymous access > redirects an anonymous user away from /requests 7ms
+ ✓ tests/routes.test.js > POST /requests as student s1 > rejects an invalid purpose with 422 and keeps what was typed 62ms
+ ✓ tests/routes.test.js > POST /requests as student s1 > redirects with 303 after a valid submission 35ms
+ ✓ tests/routes.test.js > POST /requests as student s1 > refuses a POST without a CSRF token 5ms
+ ✓ tests/routes.test.js > ownership and roles > student s2 cannot read request 7, which belongs to s1 81ms
+ ✓ tests/routes.test.js > ownership and roles > student s1 can read their own request 7 73ms
+ ✓ tests/routes.test.js > ownership and roles > a student is refused the reports page with 403 77ms
+ ✓ tests/routes.test.js > ownership and roles > admin can open the reports page 83ms
+ ✓ tests/routes.test.js > ownership and roles > a new student sees the empty state, not a blank table 81ms
+stderr | tests/validation.test.js
+◇ injected env (7) from .env.test
+
+ ✓ tests/validation.test.js > Borrow Request Validation > should accept a valid borrowing request 2ms
+ ✓ tests/validation.test.js > Borrow Request Validation > should reject a request without equipment 0ms
+ ✓ tests/validation.test.js > Borrow Request Validation > should reject a request without a start date 0ms
+ ✓ tests/validation.test.js > Borrow Request Validation > should reject a request without a due date 0ms
+ ✓ tests/validation.test.js > Borrow Request Validation > should reject a due date earlier than the start date 0ms
+ ✓ tests/validation.test.js > Borrow Request Validation > should reject a request with all fields missing 0ms
+ ✓ tests/validation.test.js > Borrow Request Validation > should accept a request with the same start and due date 0ms
+ ✓ tests/validation.test.js > Borrow Request Validation > should accept a numeric equipment ID 0ms
+ ✓ tests/validation.test.js > Borrow Request Validation > should accept a string equipment ID 0ms
+ ✓ tests/validation.test.js > Borrow Request Validation > should accept a request spanning different months 1ms
+ ✓ tests/validation.test.js > Borrow Request Purpose Validation > accepts a valid purpose 0ms
+ ✓ tests/validation.test.js > Borrow Request Purpose Validation > purpose of 4 characters below minimum 0ms
+ ✓ tests/validation.test.js > Borrow Request Purpose Validation > purpose of 5 characters at minimum 0ms
+ ✓ tests/validation.test.js > Borrow Request Purpose Validation > purpose of 500 characters at maximum 0ms
+ ✓ tests/validation.test.js > Borrow Request Purpose Validation > purpose of 501 characters above maximum 0ms
+ ✓ tests/validation.test.js > Borrow Request Purpose Validation > rejects an empty purpose 0ms
+ ✓ tests/validation.test.js > Borrow Request Purpose Validation > rejects a purpose containing only spaces 0ms
+ ✓ tests/validation.test.js > Borrow Request Purpose Validation > trims surrounding whitespace before measuring 0ms
+ ✓ tests/validation.test.js > Borrow Request Purpose Validation > handles a missing body without throwing 1ms
+
+ Test Files  2 passed (2)
+      Tests  29 passed (29)
+   Start at  17:49:04
+   Duration  1.86s (tests 58%, import 36%, worker 3%, setup 3%, transform 1%)
+
+
+> equipment-borrowing-system@1.0.0 test
+> vitest run --reporter=verbose
+
+
+ RUN  v5.1.2 C:/xampp/htdocs/equipment-borrowing-system
+
+◇ injected env (7) from .env.test
+stderr | tests/routes.test.js
+◇ injected env (7) from .env.test
+
+stderr | tests/routes.test.js
+◇ injected env (1) from .env
+◇ injected env (0) from .env
+
+stdout | tests/routes.test.js > public routes > GET /health reports ok
+Test database connected. Demo account initialization skipped.
+
+ ✓ tests/routes.test.js > public routes > GET /health reports ok 33ms
+ ✓ tests/routes.test.js > anonymous access > redirects an anonymous user away from /requests 10ms
+ ✓ tests/routes.test.js > POST /requests as student s1 > rejects an invalid purpose with 422 and keeps what was typed 63ms
+ ✓ tests/routes.test.js > POST /requests as student s1 > redirects with 303 after a valid submission 36ms
+ ✓ tests/routes.test.js > POST /requests as student s1 > refuses a POST without a CSRF token 5ms
+ ✓ tests/routes.test.js > ownership and roles > student s2 cannot read request 7, which belongs to s1 77ms
+ ✓ tests/routes.test.js > ownership and roles > student s1 can read their own request 7 76ms
+ ✓ tests/routes.test.js > ownership and roles > a student is refused the reports page with 403 77ms
+ ✓ tests/routes.test.js > ownership and roles > admin can open the reports page 84ms
+ ✓ tests/routes.test.js > ownership and roles > a new student sees the empty state, not a blank table 80ms
+stderr | tests/validation.test.js
+◇ injected env (7) from .env.test
+
+ ✓ tests/validation.test.js > Borrow Request Validation > should accept a valid borrowing request 3ms
+ ✓ tests/validation.test.js > Borrow Request Validation > should reject a request without equipment 1ms
+ ✓ tests/validation.test.js > Borrow Request Validation > should reject a request without a start date 0ms
+ ✓ tests/validation.test.js > Borrow Request Validation > should reject a request without a due date 0ms
+ ✓ tests/validation.test.js > Borrow Request Validation > should reject a due date earlier than the start date 0ms
+ ✓ tests/validation.test.js > Borrow Request Validation > should reject a request with all fields missing 0ms
+ ✓ tests/validation.test.js > Borrow Request Validation > should accept a request with the same start and due date 0ms
+ ✓ tests/validation.test.js > Borrow Request Validation > should accept a numeric equipment ID 0ms
+ ✓ tests/validation.test.js > Borrow Request Validation > should accept a string equipment ID 0ms
+ ✓ tests/validation.test.js > Borrow Request Validation > should accept a request spanning different months 0ms
+ ✓ tests/validation.test.js > Borrow Request Purpose Validation > accepts a valid purpose 0ms
+ ✓ tests/validation.test.js > Borrow Request Purpose Validation > purpose of 4 characters below minimum 0ms
+ ✓ tests/validation.test.js > Borrow Request Purpose Validation > purpose of 5 characters at minimum 0ms
+ ✓ tests/validation.test.js > Borrow Request Purpose Validation > purpose of 500 characters at maximum 0ms
+ ✓ tests/validation.test.js > Borrow Request Purpose Validation > purpose of 501 characters above maximum 0ms
+ ✓ tests/validation.test.js > Borrow Request Purpose Validation > rejects an empty purpose 0ms
+ ✓ tests/validation.test.js > Borrow Request Purpose Validation > rejects a purpose containing only spaces 0ms
+ ✓ tests/validation.test.js > Borrow Request Purpose Validation > trims surrounding whitespace before measuring 0ms
+ ✓ tests/validation.test.js > Borrow Request Purpose Validation > handles a missing body without throwing 1ms
+
+   Test Files  2 passed (2)
+   Tests  29 passed (29)
+   Start at  17:49:06
+   Duration  1.90s (tests 57%, import 38%, worker 2%, setup 2%, transform 1%)
