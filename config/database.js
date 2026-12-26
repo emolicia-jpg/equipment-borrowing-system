@@ -58,6 +58,11 @@ async function ensureUser(name, email, plainPassword, role, departmentId) {
 }
 
 const ready = (async () => {
+  if (process.env.NODE_ENV === 'test') {
+    await pool.query('SELECT 1');
+    console.log('Test database connected. Demo account initialization skipped.');
+    return;
+  }
   await pool.query('SELECT 1'); // test connection
   const [departments] = await pool.query('SELECT id FROM departments WHERE code = ?', ['CCS']);
   if (!departments.length) {

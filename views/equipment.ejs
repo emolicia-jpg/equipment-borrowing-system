@@ -23,6 +23,7 @@
     </div>
     <div class="card-body">
       <form action="/equipment/add" method="POST" class="row g-3">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
         <div class="col-md-<%= user.role === 'admin' ? '2' : '3' %>">
           <label for="equipment-name" class="visually-hidden">Item name</label>
           <input id="equipment-name" type="text" name="name" class="form-control" placeholder="Item name" value="<%= formValues.name || '' %>" required>
@@ -108,6 +109,7 @@
         <% if (user.role === 'admin' || user.role === 'department_admin' || user.role === 'custodian') { %>
           <td class="equipment-actions-cell">
             <form id="equipment-status-<%= item.id %>" action="/equipment/status/<%= item.id %>" method="POST" class="equipment-actions-form">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>">
               <div class="equipment-status-fields">
                 <select name="condition" class="form-select form-select-sm" aria-label="Condition for <%= item.name %>">
                   <option value="Good" <%= item.condition === 'Good' ? 'selected' : '' %>>Good</option>
@@ -124,6 +126,7 @@
               <button type="submit" form="equipment-status-<%= item.id %>" class="btn btn-outline-primary btn-sm">Save</button>
               <% if (user.role === 'admin' || user.role === 'department_admin') { %>
                 <form action="/equipment/delete/<%= item.id %>" method="POST" onsubmit="return confirm('Delete this equipment item?');">
+                  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
                   <button type="submit" class="btn btn-outline-danger btn-sm">Delete</button>
                 </form>
               <% } %>

@@ -1,0 +1,91 @@
+> equipment-borrowing-system@1.0.0 test
+> vitest run --reporter=verbose
+
+
+ RUN  v5.1.2 C:/Users/FUJITSU/equipment-borrowing-system
+
+stderr | tests/app.test.js
+◇ injected env (8) from .env.test
+
+stderr | tests/validation.test.js
+◇ injected env (8) from .env.test
+
+ ✓ tests/validation.test.js > Borrow Request Validation > should accept a valid borrowing request 6ms
+ ✓ tests/validation.test.js > Borrow Request Validation > should reject a request without equipment 2ms
+ ✓ tests/validation.test.js > Borrow Request Validation > should reject a request without a start date 1ms
+ ✓ tests/validation.test.js > Borrow Request Validation > should reject a request without a due date 1ms
+ ✓ tests/validation.test.js > Borrow Request Validation > should reject a due date earlier than the start date 1ms
+ ✓ tests/validation.test.js > Borrow Request Validation > should reject a request with all fields missing 1ms
+ ✓ tests/validation.test.js > Borrow Request Validation > should accept a request with the same start and due date 1ms
+ ✓ tests/validation.test.js > Borrow Request Validation > should accept a numeric equipment ID 1ms
+ ✓ tests/validation.test.js > Borrow Request Validation > should accept a string equipment ID 1ms
+ ✓ tests/validation.test.js > Borrow Request Validation > should accept a request spanning different months 1ms
+stderr | tests/app.test.js
+◇ injected env (0) from .env
+◇ injected env (0) from .env
+
+stdout | tests/app.test.js
+Test database connected. Demo account initialization skipped.
+
+ ✓ tests/app.test.js > Application Tests > should respond successfully to the health check 44ms
+ ✓ tests/app.test.js > Application Tests > should redirect the homepage to the login page 10ms
+ ✓ tests/app.test.js > Application Tests > should reject POST requests without a CSRF token 11ms
+ ✓ tests/app.test.js > Application Tests > should reject POST requests with an invalid CSRF token 7ms
+ ✓ tests/app.test.js > Application Tests > should load the login page successfully 16ms
+ ✓ tests/app.test.js > Application Tests > should load the registration page successfully 11ms
+ ✓ tests/app.test.js > Application Tests > should reject login with an incorrect password 105ms
+ ✓ tests/app.test.js > Application Tests > should log in successfully with valid credentials 93ms
+ ✓ tests/app.test.js > Application Tests > should prevent anonymous users from accessing requests 6ms
+
+ Test Files  2 passed (2)
+      Tests  20 passed (20)
+   Start at  12:36:02
+   Duration  1.64s (import 54%, tests 36%, setup 4%, worker 4%, transform 2%)
+
+========================================
+SECOND TEST RUN
+========================================
+
+> equipment-borrowing-system@1.0.0 test
+> vitest run --reporter=verbose
+
+
+ RUN  v5.1.2 C:/Users/FUJITSU/equipment-borrowing-system
+
+stderr | tests/app.test.js
+◇ injected env (8) from .env.test
+
+stderr | tests/validation.test.js
+◇ injected env (8) from .env.test
+
+ ✓ tests/validation.test.js > Borrow Request Validation > should accept a valid borrowing request 7ms
+ ✓ tests/validation.test.js > Borrow Request Validation > should reject a request without equipment 2ms
+ ✓ tests/validation.test.js > Borrow Request Validation > should reject a request without a start date 1ms
+ ✓ tests/validation.test.js > Borrow Request Validation > should reject a request without a due date 1ms
+ ✓ tests/validation.test.js > Borrow Request Validation > should reject a due date earlier than the start date 1ms
+ ✓ tests/validation.test.js > Borrow Request Validation > should reject a request with all fields missing 1ms
+ ✓ tests/validation.test.js > Borrow Request Validation > should accept a request with the same start and due date 1ms
+ ✓ tests/validation.test.js > Borrow Request Validation > should accept a numeric equipment ID 0ms
+ ✓ tests/validation.test.js > Borrow Request Validation > should accept a string equipment ID 1ms
+ ✓ tests/validation.test.js > Borrow Request Validation > should accept a request spanning different months 1ms
+stderr | tests/app.test.js
+◇ injected env (0) from .env
+◇ injected env (0) from .env
+
+stdout | tests/app.test.js > Application Tests > should respond successfully to the health check
+Test database connected. Demo account initialization skipped.
+
+ ✓ tests/app.test.js > Application Tests > should respond successfully to the health check 79ms
+ ✓ tests/app.test.js > Application Tests > should redirect the homepage to the login page 9ms
+ ✓ tests/app.test.js > Application Tests > should reject POST requests without a CSRF token 11ms
+ ✓ tests/app.test.js > Application Tests > should reject POST requests with an invalid CSRF token 9ms
+ ✓ tests/app.test.js > Application Tests > should load the login page successfully 16ms
+ ✓ tests/app.test.js > Application Tests > should load the registration page successfully 11ms
+ ✓ tests/app.test.js > Application Tests > should reject login with an incorrect password 103ms
+ ✓ tests/app.test.js > Application Tests > should log in successfully with valid credentials 96ms
+ ✓ tests/app.test.js > Application Tests > should prevent anonymous users from accessing requests 7ms40ms
+
+ Test Files  2 passed (2)
+      Tests  20 passed (20)
+   Start at  12:40:46
+   Duration  1.87s (import 58%, tests 33%, setup 4%, worker 3%, transform 2%)
