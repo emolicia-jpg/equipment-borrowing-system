@@ -107,3 +107,13 @@ AI assistance was used to reorganize code, create automated tests, format docume
 ## Licence
 
 No external licence has been declared for this academic project. The repository should not be reused commercially until the group or institution adds a licence.
+
+## Known Issues
+
+* **SMS Notifications (Not changed):** Not implemented due to lack of SMS gateway budget. The system uses in-app notifications (`routes/notificationRoutes.js`, `utils/notifications.js`, `views/notifications.ejs`) instead.
+
+* **Pending Request Default Sorting (UAT — P2):** Oldest pending requests are not automatically pinned to the top of the custodian/admin queue; staff must scan the list manually. Deferred past code freeze as a non-critical UX enhancement.
+
+* **Post-Submit Status Redirect (UAT — P2):** After submitting a borrowing request, students sometimes refresh or check `views/notifications.ejs` to confirm submission status. Deferred as a minor UX enhancement.
+
+* **Dashboard Queue Navigation (UAT — P3):** First-time student and staff users briefly hesitated locating the search bar (`views/dashboard-student.ejs`) and pending queue on their initial visit. Scheduled for future UI polish.
