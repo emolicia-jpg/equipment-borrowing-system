@@ -27,4 +27,15 @@ function validateBorrowRequest(data) {
   };
 }
 
-module.exports = { validateBorrowRequest };
+function validateRequestPurpose(purpose) {
+  const value = typeof purpose === 'string' ? purpose.trim() : '';
+  return {
+    valid: value.length >= 5 && value.length <= 500,
+    value,
+    errors: value.length < 5 || value.length > 500
+      ? ['Purpose must be 5–500 characters.']
+      : []
+  };
+}
+
+module.exports = { validateBorrowRequest, validateRequestPurpose };

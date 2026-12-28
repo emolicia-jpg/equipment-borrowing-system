@@ -1,0 +1,18 @@
+PRE-DEPLOYMENT AUDIT
+
+1. Git history scan
+Result: No real credential value was found. The history includes variable names and ordinary password error text only.
+
+2. npm audit --audit-level=high
+Result: found 0 vulnerabilities.
+
+3. Production-only install
+Command: npm ci --omit=dev
+Result: passed. Production dependencies installed and npm reported 0 vulnerabilities.
+
+4. Production start
+Command: npm start
+Result: passed. Server started on process.env.PORT and printed MySQL connected.
+
+5. Session persistence
+The sessions table was created by express-mysql-session. A session row remained present after restart, with session_count=3 in the local verification database.

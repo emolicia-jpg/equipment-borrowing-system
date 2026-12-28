@@ -1,4 +1,4 @@
-const { validateBorrowRequest } = require('../utils/validation');
+const { validateBorrowRequest, validateRequestPurpose } = require('../utils/validation');
 
 describe('Borrow Request Validation', () => {
 
@@ -101,5 +101,42 @@ describe('Borrow Request Validation', () => {
     });
 
     expect(result.isValid).toBe(true);
+  });
+});
+
+describe('Borrow Request Purpose Validation', () => {
+  it('accepts a valid purpose', () => {
+    expect(validateRequestPurpose('scholarship application').valid).toBe(true);
+  });
+
+  it.each([
+    ['4 characters below minimum', false, 'abcd'],
+    ['5 characters at minimum', true, 'abcde'],
+    ['500 characters at maximum', true, 'x'.repeat(500)],
+    ['501 characters above maximum', false, 'x'.repeat(501)]
+  ])('purpose of %s', (label, expected, purpose) => {
+    expect(validateRequestPurpose(purpose).valid).toBe(expected);
+  });
+
+  it('rejects an empty purpose', () => {
+    expect(validateRequestPurpose('').valid).toBe(false);
+  });
+
+  it('rejects a purpose containing only spaces', () => {
+    expect(validateRequestPurpose('   ').valid).toBe(false);
+  });
+
+  it('trims surrounding whitespace before measuring', () => {
+    const result = validateRequestPurpose('  scholarship  ');
+    expect(result.value).toBe('scholarship');
+    expect(result.valid).toBe(true);
+  });
+
+  it('handles a missing body without throwing', () => {
+    expect(validateRequestPurpose()).toEqual({
+      valid: false,
+      value: '',
+      errors: ['Purpose must be 5–500 characters.']
+    });
   });
 });

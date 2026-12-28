@@ -44,6 +44,7 @@
               <strong><%= item.equipment_name %></strong>
               <% if (item.quantity > 1) { %>(Qty: <%= item.quantity %>)<% } %>
               &mdash; overdue since <%= item.due_date %>
+              <a class="btn btn-sm btn-outline-primary ms-2" href="/requests#request-<%= item.id %>">Open return action</a>
             </li>
           <% }) %>
         </ul>
@@ -88,9 +89,14 @@
       </div>
       <div class="table-responsive">
         <table class="table app-table align-middle mb-0">
-          <thead class="table-dark"><tr><th>Equipment</th><th>Quantity</th><th>Return by</th></tr></thead>
+          <thead class="table-dark"><tr><th>Equipment</th><th>Quantity</th><th>Return by</th><th>Action</th></tr></thead>
           <tbody><% activeItems.forEach(item => { %>
-            <tr><td><%= item.equipment_name %></td><td><%= item.quantity %></td><td><%= item.due_date %></td></tr>
+            <tr>
+              <td><%= item.equipment_name %></td>
+              <td><%= item.quantity %></td>
+              <td><%= item.due_date %></td>
+              <td><a class="btn btn-sm btn-outline-primary" href="/requests#request-<%= item.id %>">Open return action</a></td>
+            </tr>
           <% }) %></tbody>
         </table>
       </div>

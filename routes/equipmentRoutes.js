@@ -45,9 +45,9 @@ router.get('/availability', isAuthenticated, authorizeRoles('student', 'faculty'
        FROM equipment
        LEFT JOIN borrow_requests requests
          ON requests.equipment_id = equipment.id
-         AND LOWER(requests.status) IN ('pending', 'approved', 'borrowed')
+         AND LOWER(requests.status) IN ('pending', 'approved', 'borrowed', 'pending_return_review')
          AND (
-           (LOWER(requests.status) = 'borrowed'
+           (LOWER(requests.status) IN ('borrowed', 'pending_return_review')
              AND TIMESTAMP(requests.requested_start_date, requests.requested_start_time) <= ?)
            OR (LOWER(requests.status) IN ('pending', 'approved')
              AND TIMESTAMP(requests.requested_start_date, requests.requested_start_time) <= ?
@@ -184,7 +184,7 @@ router.post('/status/:id', isAuthenticated, authorizeRoles('admin', 'department_
   db.get(
     `SELECT equipment.id, equipment.status, equipment.\`condition\`,
       equipment.available_qty, equipment.total_quantity AS total_qty,
-      COALESCE(SUM(CASE WHEN LOWER(requests.status) = 'borrowed' THEN requests.quantity ELSE 0 END), 0) AS borrowed_qty
+      COALESCE(SUM(CASE WHEN LOWER(requests.status) IN ('borrowed', 'pending_return_review') THEN requests.quantity ELSE 0 END), 0) AS borrowed_qty
      FROM equipment
      LEFT JOIN borrow_requests requests ON requests.equipment_id = equipment.id
      WHERE equipment.id = ?${scope.sql}

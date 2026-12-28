@@ -1,0 +1,86 @@
+﻿LIVE HEALTH CHECK
+curl.exe :   % Total    % Received % Xferd  Average Speed  Time    Time    Time   Current
+At line:2 char:9
++ $health=curl.exe -i --max-time 30 https://equipment-borrowing-system- ...
++         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (  % Total    % ... Time   Current:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+                                 Dload  Upload  Total   Spent   Left   Speed
+
+  0      0   0      0   0      0      0      0                              0
+100     15   0     15   0      0     35      0                              0
+100     15   0     15   0      0     35      0                              0
+100     15   0     15   0      0     35      0                              0
+HTTP/1.1 200 OK
+Date: Sat, 26 Dec 2026 10:22:58 GMT
+Content-Type: application/json; charset=utf-8
+Transfer-Encoding: chunked
+Connection: keep-alive
+cf-cache-status: DYNAMIC
+etag: W/"f-VaSQ4oDUiZblZNAEkkN+sX+q3Sg"
+rndr-id: 44ee3842-2f44-419a
+Server: cloudflare
+Set-Cookie: connect.sid=s%3AvFINh5ShqEjjALkLceM2VuaGkUUA5wY7.ZOJmXwdTrPN3DEtmKKBtlIpaMxDmMXEZRW76%2BhRAmNo; Path=/; Expires=Sat, 26 Dec 2026 11:22:58 GMT; HttpOnly
+vary: Accept-Encoding
+x-powered-by: Express
+x-render-origin-server: Render
+CF-RAY: a6ff5e10ade4a262-MNL
+alt-svc: h3=":443"; ma=86400
+
+{"status":"ok"}
+
+LIVE PROTECTED ROUTE
+curl.exe :   % Total    % Received % Xferd  Average Speed  Time    Time    Time   Current
+At line:2 char:125
++ ...  $protected=curl.exe -i --max-time 30 https://equipment-borrowing-sys ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (  % Total    % ... Time   Current:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+                                 Dload  Upload  Total   Spent   Left   Speed
+
+  0      0   0      0   0      0      0      0                              0
+100     33   0     33   0      0     39      0                              0
+100     33   0     33   0      0     39      0                              0
+100     33   0     33   0      0     39      0                              0
+HTTP/1.1 302 Found
+Date: Sat, 26 Dec 2026 10:22:59 GMT
+Content-Type: text/plain; charset=utf-8
+Transfer-Encoding: chunked
+Connection: keep-alive
+location: /auth/login
+rndr-id: be13a00f-8894-4219
+Server: cloudflare
+Set-Cookie: connect.sid=s%3AwiGEqJ7BBKbu71RTcMszHz1mckSi9rcm.DnHyWE%2BvxcJrNADDmGJpLZC1myMyNzcDQctXVFSMBvc; Path=/; Expires=Sat, 26 Dec 2026 11:22:59 GMT; HttpOnly
+vary: Accept
+vary: Accept-Encoding
+x-powered-by: Express
+x-render-origin-server: Render
+cf-cache-status: DYNAMIC
+CF-RAY: a6ff5e137c5ebc33-MNL
+alt-svc: h3=":443"; ma=86400
+
+Found. Redirecting to /auth/login
+
+LIVE LOGIN CHECK
+curl.exe :   % Total    % Received % Xferd  Average Speed  Time    Time    Time   Current
+At line:2 char:239
++ ... ing; $login=curl.exe -i --max-time 30 https://equipment-borrowing-sys ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (  % Total    % ... Time   Current:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+                                 Dload  Upload  Total   Spent   Left   Speed
+
+HTTP/1.1 200 OK
+Date: Sat, 26 Dec 2026 10:23:00 GMT
+Content-Type: text/html; charset=utf-8
+Transfer-Encoding: chunked
+Connection: keep-alive
+cf-cache-status: DYNAMIC
+etag: W/"f10-ZC89YbmbuAo497vDWjxoV3mxmhM"
+rndr-id: bf1a7ea0-0a12-4556
+Server: cloudflare
+Set-Cookie: connect.sid=s%3AaNIHN3fE2S3-0PZCqup37LnGZGUz9I0p.CGZL6ib1sXDjXZmtVH3liMCk0uy5csXsrSuEcGXjexI; Path=/; Expires=Sat, 26 Dec 2026 11:23:00 GMT; HttpOnly
+vary: Accept-Encoding

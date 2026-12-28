@@ -24,6 +24,9 @@
             <a class="nav-link <%= activePath === '/dashboard' ? 'active' : '' %>" href="/dashboard" <%= activePath === '/dashboard' ? 'aria-current="page"' : '' %>>Home</a>
             <a class="nav-link <%= activePath.startsWith('/equipment') ? 'active' : '' %>" href="/equipment" <%= activePath.startsWith('/equipment') ? 'aria-current="page"' : '' %>>Browse Equipment</a>
             <a class="nav-link <%= activePath.startsWith('/requests') ? 'active' : '' %>" href="/requests" <%= activePath.startsWith('/requests') ? 'aria-current="page"' : '' %>><%= user.role === 'student' || user.role === 'faculty' ? 'My Request' : 'Requests' %></a>
+            <% if (user.role === 'admin' || user.role === 'department_admin' || user.role === 'custodian') { %>
+              <a class="nav-link <%= activePath.startsWith('/admin/returns') ? 'active' : '' %>" href="/admin/returns" <%= activePath.startsWith('/admin/returns') ? 'aria-current="page"' : '' %>>Quick Return Review</a>
+            <% } %>
             <a class="nav-link <%= activePath.startsWith('/notifications') ? 'active' : '' %>" href="/notifications">Notifications</a>
             <% if (user.role === 'admin') { %>
               <a class="nav-link <%= activePath.startsWith('/admin') ? 'active' : '' %>" href="/admin">System Admin</a>

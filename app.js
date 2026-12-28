@@ -2,6 +2,7 @@
 require('dotenv').config();
 const express = require('express');
 const session = require('express-session');
+const MySQLStore = require('express-mysql-session')(session);
 const {
   generateCsrfToken,
   verifyCsrfToken
@@ -12,6 +13,7 @@ const authRoutes = require('./routes/authRoutes');
 const equipmentRoutes = require('./routes/equipmentRoutes');
 const requestRoutes = require('./routes/requestRoutes');
 const adminRoutes = require('./routes/adminRoutes');
+const returnReviewRoutes = require('./routes/returnReviewRoutes');
 const reportRoutes = require('./routes/reportRoutes');
 const notificationRoutes = require('./routes/notificationRoutes');
 const db = require('./config/database');
@@ -31,11 +33,32 @@ app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'views'));
 
 // Session Config
+let sessionStore;
+if (process.env.NODE_ENV !== 'test') {
+  sessionStore = new MySQLStore({
+    host: process.env.DB_HOST,
+    port: Number(process.env.DB_PORT || 3306),
+    user: process.env.DB_USER,
+    password: process.env.DB_PASSWORD,
+    database: process.env.DB_NAME,
+    ssl: process.env.DB_SSL === 'true' ? {} : undefined
+  });
+}
+
+if (process.env.NODE_ENV === 'production') app.set('trust proxy', 1);
+
 app.use(session({
+  store: sessionStore,
+  name: 'sid',
   secret: process.env.SESSION_SECRET || 'default_secret',
   resave: false,
   saveUninitialized: false,
-  cookie: { maxAge: 3600000 } // 1 hour
+  cookie: {
+    httpOnly: true,
+    sameSite: 'lax',
+    secure: process.env.NODE_ENV === 'production',
+    maxAge: 3600000
+  }
 }));
 
 // CSRF Protection
@@ -53,6 +76,7 @@ app.use((req, res, next) => {
 app.use('/auth', authRoutes);
 app.use('/equipment', equipmentRoutes);
 app.use('/requests', requestRoutes);
+app.use('/admin/returns', returnReviewRoutes);
 app.use('/admin', adminRoutes);
 app.use(notificationRoutes);
 app.use(reportRoutes);
@@ -116,6 +140,8 @@ app.get('/dashboard', async (req, res) => {
       await createDueReminders(user.id);
       let pendingRequests = [];
       let pendingAdminRequests = [];
+      let returnReviewCount = 0;
+      let activeItems = [];
 
       if (user.role === 'faculty') {
         [pendingRequests] = await db.query(
@@ -126,6 +152,16 @@ app.get('/dashboard', async (req, res) => {
            WHERE requests.user_id = ? AND LOWER(requests.status) = 'pending'
            ORDER BY requests.created_at DESC, requests.id DESC`,
           [user.id]
+        );
+        [activeItems] = await db.query(
+          `SELECT requests.id, requests.quantity, equipment.name AS equipment_name,
+            DATE_FORMAT(TIMESTAMP(requests.requested_due_date, requests.requested_due_time), '%b %e, %Y %h:%i %p') AS due_date
+           FROM borrow_requests requests
+           JOIN equipment ON requests.equipment_id = equipment.id
+           WHERE requests.user_id = ? AND requests.department_id = ?
+             AND LOWER(requests.status) = 'borrowed'
+           ORDER BY requests.requested_due_date, requests.requested_due_time`,
+          [user.id, user.departmentId]
         );
       } else if (user.role === 'admin') {
         [pendingAdminRequests] = await db.query(
@@ -140,15 +176,24 @@ app.get('/dashboard', async (req, res) => {
            WHERE LOWER(requests.status) = 'pending'
            ORDER BY requests.created_at, requests.id`
         );
+        const [returnCounts] = await db.query(
+          `SELECT COUNT(*) AS waiting_count
+           FROM return_submissions submissions
+           JOIN borrow_requests requests ON requests.id = submissions.request_id
+           WHERE submissions.status = 'pending'
+             AND LOWER(requests.status) = 'pending_return_review'`
+        );
+        returnReviewCount = Number(returnCounts[0].waiting_count);
       }
 
       return res.render('dashboard', {
         user,
         error: null,
         overdueItems: [],
-        activeItems: [],
+        activeItems,
         pendingRequests,
-        pendingAdminRequests
+        pendingAdminRequests,
+        returnReviewCount
       });
     } catch (err) {
       console.error('Unable to load dashboard data:', err);
