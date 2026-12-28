@@ -6,7 +6,7 @@
 **Date:** December 26, 2026  
 **Duration:** Approximately 50 minutes  
 **Author (their group):** Counterpart group  
-**Reader / Inspector / Recorder / Moderator:** [Enter your group members' names]
+**Reader / Inspector / Recorder / Moderator: Jerico Boaquiña, Janelle Dela Cruz, Emmanuel Olicia
 
 | Finding | Location (file:line) | Checklist item | Severity | Description | Evidence |
 |---|---|---|---|---|---|
